@@ -21,3 +21,6 @@
 
 ## Confirmed commercial rule
 - [x] Set and test 10 free Super Matches per person per day.
+
+## Login objective
+- [x] Ask whether the person offers services or wants to hire, retain the choice after login, and allow changes from the profile.

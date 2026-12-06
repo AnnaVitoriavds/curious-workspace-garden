@@ -22,11 +22,19 @@ import { pageHead } from "@/lib/conecta/meta";
 import { supabase } from "@/integrations/supabase/client";
 import workspace from "@/assets/conecta-workspace.jpg.asset.json";
 export const Route = createFileRoute("/")({
-  head: () =>
-    pageHead(
+  head: () => {
+    const head = pageHead(
       "Seu espaço profissional",
       "Conecte oportunidades, valorize suas competências e encontre o próximo passo da sua carreira na CONECTA IA.",
-    ),
+    );
+    return {
+      meta: [
+        ...head.meta,
+        { property: "og:image", content: workspace.url },
+        { name: "twitter:image", content: workspace.url },
+      ],
+    };
+  },
   loader: ({ context }) => context.queryClient.ensureQueryData(publicOptions),
   component: Dashboard,
 });

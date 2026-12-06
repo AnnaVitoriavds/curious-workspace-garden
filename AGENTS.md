@@ -37,3 +37,4 @@ use the editor.
 - Use database migrations through the Lovable Database tool and private usage reservations before inference; no application-created fake rows or automatic AI replays.
 - Create bilateral matches through the transactional connection RPC with a canonical participant pair and opportunity scope; networking is the only scope without an opportunity and legacy interests never silently become matches.
 - Write chat messages only through the participant-checked idempotent RPC, and subscribe to filtered inserts with teardown; matches retain history after closure and archives belong to each participant.
+- Store service onboarding intent in user-editable auth metadata, never as a permission role; the shared picker and session provider preserve the choice through OAuth without restricting marketplace access.

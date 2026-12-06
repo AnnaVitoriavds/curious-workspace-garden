@@ -8,6 +8,8 @@ import { useSession } from "@/components/conecta/session";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/conecta/meta";
 import { toast } from "sonner";
+import { ServiceIntentPicker } from "@/components/conecta/service-intent-picker";
+import { serviceIntent, type ServiceIntent } from "@/lib/conecta/service-intent";
 export const Route = createFileRoute("/perfil")({
   head: () =>
     pageHead(
@@ -31,6 +33,24 @@ function ProfilePage() {
   const [visible, setVisible] = useState(false);
   const [available, setAvailable] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [intent, setIntent] = useState<ServiceIntent | null>(null);
+  const [savingIntent, setSavingIntent] = useState(false);
+  useEffect(() => {
+    setIntent(serviceIntent(user?.user_metadata["service_intent"]));
+  }, [user]);
+  async function updateIntent() {
+    if (!user || !intent) return;
+    setSavingIntent(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ data: { service_intent: intent } });
+      if (error) throw error;
+      toast.success("Objetivo atualizado.");
+    } catch {
+      toast.error("Não foi possível atualizar seu objetivo.");
+    } finally {
+      setSavingIntent(false);
+    }
+  }
   const {
     data: profile,
     isLoading,
@@ -106,6 +126,14 @@ function ProfilePage() {
           <p>O que você sabe fazer pode ser exatamente o que alguém procura.</p>
         </div>
       </div>
+      {user && (
+        <section className="mb-6 space-y-3 border-b border-border pb-6">
+          <ServiceIntentPicker value={intent} onChange={setIntent} disabled={savingIntent} />
+          <Button variant="outline" disabled={savingIntent || !intent} onClick={updateIntent}>
+            <Save /> {savingIntent ? "Salvando…" : "Salvar objetivo"}
+          </Button>
+        </section>
+      )}
       {!user ? (
         <div className="auth-empty">
           <span className="tool-icon lavender">
