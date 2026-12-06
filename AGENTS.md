@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep professional tools in dedicated TanStack content routes sharing the Conecta shell and one session provider; this preserves navigation and prevents competing auth listeners.
+- Keep price arithmetic in the browser-safe validated pricing module, separate from authenticated AI server functions; deterministic calculations must not depend on model output.
+- Load public marketplace data through the public read-only server function and Query loader; private user data uses the generated RLS client and AI requests use authenticated middleware.
+- Use database migrations through the Lovable Database tool and private usage reservations before inference; no application-created fake rows or automatic AI replays.

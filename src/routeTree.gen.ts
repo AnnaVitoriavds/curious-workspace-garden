@@ -10,33 +10,115 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ConexoesRouteImport } from './routes/conexoes'
+import { Route as IaRouteImport } from './routes/ia'
+import { Route as MatchRouteImport } from './routes/match'
+import { Route as OportunidadesRouteImport } from './routes/oportunidades'
+import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as PriceRouteImport } from './routes/price'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConexoesRoute = ConexoesRouteImport.update({
+  id: '/conexoes',
+  path: '/conexoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IaRoute = IaRouteImport.update({
+  id: '/ia',
+  path: '/ia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MatchRoute = MatchRouteImport.update({
+  id: '/match',
+  path: '/match',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OportunidadesRoute = OportunidadesRouteImport.update({
+  id: '/oportunidades',
+  path: '/oportunidades',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PerfilRoute = PerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PriceRoute = PriceRouteImport.update({
+  id: '/price',
+  path: '/price',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/conexoes': typeof ConexoesRoute
+  '/ia': typeof IaRoute
+  '/match': typeof MatchRoute
+  '/oportunidades': typeof OportunidadesRoute
+  '/perfil': typeof PerfilRoute
+  '/price': typeof PriceRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/conexoes': typeof ConexoesRoute
+  '/ia': typeof IaRoute
+  '/match': typeof MatchRoute
+  '/oportunidades': typeof OportunidadesRoute
+  '/perfil': typeof PerfilRoute
+  '/price': typeof PriceRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/conexoes': typeof ConexoesRoute
+  '/ia': typeof IaRoute
+  '/match': typeof MatchRoute
+  '/oportunidades': typeof OportunidadesRoute
+  '/perfil': typeof PerfilRoute
+  '/price': typeof PriceRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/conexoes'
+    | '/ia'
+    | '/match'
+    | '/oportunidades'
+    | '/perfil'
+    | '/price'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/conexoes'
+    | '/ia'
+    | '/match'
+    | '/oportunidades'
+    | '/perfil'
+    | '/price'
+  id:
+    | '__root__'
+    | '/'
+    | '/conexoes'
+    | '/ia'
+    | '/match'
+    | '/oportunidades'
+    | '/perfil'
+    | '/price'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ConexoesRoute: typeof ConexoesRoute
+  IaRoute: typeof IaRoute
+  MatchRoute: typeof MatchRoute
+  OportunidadesRoute: typeof OportunidadesRoute
+  PerfilRoute: typeof PerfilRoute
+  PriceRoute: typeof PriceRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +130,59 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conexoes': {
+      id: '/conexoes'
+      path: '/conexoes'
+      fullPath: '/conexoes'
+      preLoaderRoute: typeof ConexoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ia': {
+      id: '/ia'
+      path: '/ia'
+      fullPath: '/ia'
+      preLoaderRoute: typeof IaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/match': {
+      id: '/match'
+      path: '/match'
+      fullPath: '/match'
+      preLoaderRoute: typeof MatchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/oportunidades': {
+      id: '/oportunidades'
+      path: '/oportunidades'
+      fullPath: '/oportunidades'
+      preLoaderRoute: typeof OportunidadesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/perfil': {
+      id: '/perfil'
+      path: '/perfil'
+      fullPath: '/perfil'
+      preLoaderRoute: typeof PerfilRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/price': {
+      id: '/price'
+      path: '/price'
+      fullPath: '/price'
+      preLoaderRoute: typeof PriceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ConexoesRoute: ConexoesRoute,
+  IaRoute: IaRoute,
+  MatchRoute: MatchRoute,
+  OportunidadesRoute: OportunidadesRoute,
+  PerfilRoute: PerfilRoute,
+  PriceRoute: PriceRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

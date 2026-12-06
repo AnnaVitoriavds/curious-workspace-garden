@@ -1,0 +1,13 @@
+import { createServerFn } from '@tanstack/react-start';
+import { createClient } from '@supabase/supabase-js';
+import { queryOptions } from '@tanstack/react-query';
+import type { Database } from '@/integrations/supabase/types';
+export const publicData = createServerFn({ method: 'GET' }).handler(async () => {
+ const url = process.env['SUPABASE_URL']; const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
+ if (!url || !key) throw new Error('Conexão indisponível.');
+ const client = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (input, init) => { const h = new Headers(init?.headers); if (key.startsWith('sb_') && h.get('Authorization') === `Bearer ${key}`) h.delete('Authorization'); h.set('apikey', key); return fetch(input, { ...init, headers: h }); } } });
+ const [opportunities, profiles] = await Promise.all([client.from('opportunities').select('id,title,description,category,skills,location,budget,created_at,owner_id').eq('status','published').order('created_at', { ascending: false }).limit(100), client.from('profiles').select('id,name,title,bio,location,skills,hourly_rate,available').eq('is_public',true).limit(100)]);
+ if (opportunities.error || profiles.error) throw new Error('Não foi possível carregar as oportunidades.');
+ return { opportunities: opportunities.data ?? [], profiles: profiles.data ?? [] };
+});
+export const publicOptions = queryOptions({ queryKey: ['public-marketplace'], queryFn: () => publicData(), staleTime: 30000 });
