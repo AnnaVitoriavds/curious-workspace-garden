@@ -16,22 +16,27 @@ import {
   X,
   LogOut,
   Compass,
+  MessageCircle,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "./session";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Notifications } from "./notifications";
+import { useConnectionUpdates } from "./use-connections";
 const nav = [
   { to: "/" as const, label: "Visão geral", icon: LayoutDashboard },
   { to: "/oportunidades" as const, label: "Oportunidades", icon: BriefcaseBusiness },
   { to: "/match" as const, label: "Conecta Match", icon: HeartHandshake },
   { to: "/conexoes" as const, label: "Minhas conexões", icon: Users },
+  { to: "/conversas" as const, label: "Conversas", icon: MessageCircle },
   { to: "/ia" as const, label: "IA Conecta", icon: Sparkles },
   { to: "/price" as const, label: "Conecta Price", icon: Calculator },
   { to: "/perfil" as const, label: "Meu perfil", icon: UserRound },
 ];
 export function Shell({ children }: { children: ReactNode }) {
+  useConnectionUpdates();
   const { user, signIn } = useSession();
   const path = useLocation().pathname;
   const [mobile, setMobile] = useState(false);
@@ -70,7 +75,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <nav>
           <p className="nav-caption">PRINCIPAL</p>
-          {nav.slice(0, 4).map((n) => (
+          {nav.slice(0, 5).map((n) => (
             <Button
               asChild
               variant="ghost"
@@ -85,7 +90,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </Button>
           ))}
           <p className="nav-caption mt-7">SEU POTENCIAL, AMPLIADO</p>
-          {nav.slice(4).map((n) => (
+          {nav.slice(5).map((n) => (
             <Button
               asChild
               variant="ghost"
@@ -178,21 +183,7 @@ export function Shell({ children }: { children: ReactNode }) {
             >
               {dark ? <Sun /> : <Moon />}
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Notificações"
-              title="Notificações"
-              onClick={() =>
-                toast.info(
-                  user
-                    ? "Você não tem novas notificações."
-                    : "Entre para acompanhar suas conexões.",
-                )
-              }
-            >
-              <Bell />
-            </Button>
+            <Notifications />
             <Button
               variant={user ? "secondary" : "default"}
               className="account-button"

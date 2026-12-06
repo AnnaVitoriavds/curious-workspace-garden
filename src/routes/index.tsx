@@ -39,7 +39,10 @@ function Dashboard() {
     queryFn: async () => {
       const [pricing, interests] = await Promise.all([
         supabase.from("pricing_simulations").select("id", { count: "exact", head: true }),
-        supabase.from("professional_interests").select("id", { count: "exact", head: true }),
+        supabase
+          .from("professional_matches")
+          .select("id", { count: "exact", head: true })
+          .eq("status", "active"),
       ]);
       return { pricing: pricing.count ?? 0, interests: interests.count ?? 0 };
     },
@@ -109,7 +112,7 @@ function Dashboard() {
             label: "Suas conexões",
             value: stats?.interests ?? 0,
             icon: HeartHandshake,
-            detail: "Seu próximo encontro está por vir",
+            detail: "Matches com interesse das duas partes",
             tone: "pink",
           },
           {

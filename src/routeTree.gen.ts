@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConexoesRouteImport } from './routes/conexoes'
+import { Route as ConversasRouteImport } from './routes/conversas'
 import { Route as IaRouteImport } from './routes/ia'
 import { Route as MatchRouteImport } from './routes/match'
 import { Route as OportunidadesRouteImport } from './routes/oportunidades'
@@ -25,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const ConexoesRoute = ConexoesRouteImport.update({
   id: '/conexoes',
   path: '/conexoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConversasRoute = ConversasRouteImport.update({
+  id: '/conversas',
+  path: '/conversas',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IaRoute = IaRouteImport.update({
@@ -56,6 +62,7 @@ const PriceRoute = PriceRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/conexoes': typeof ConexoesRoute
+  '/conversas': typeof ConversasRoute
   '/ia': typeof IaRoute
   '/match': typeof MatchRoute
   '/oportunidades': typeof OportunidadesRoute
@@ -65,6 +72,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/conexoes': typeof ConexoesRoute
+  '/conversas': typeof ConversasRoute
   '/ia': typeof IaRoute
   '/match': typeof MatchRoute
   '/oportunidades': typeof OportunidadesRoute
@@ -75,6 +83,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/conexoes': typeof ConexoesRoute
+  '/conversas': typeof ConversasRoute
   '/ia': typeof IaRoute
   '/match': typeof MatchRoute
   '/oportunidades': typeof OportunidadesRoute
@@ -86,6 +95,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/conexoes'
+    | '/conversas'
     | '/ia'
     | '/match'
     | '/oportunidades'
@@ -95,6 +105,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/conexoes'
+    | '/conversas'
     | '/ia'
     | '/match'
     | '/oportunidades'
@@ -104,6 +115,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/conexoes'
+    | '/conversas'
     | '/ia'
     | '/match'
     | '/oportunidades'
@@ -114,6 +126,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConexoesRoute: typeof ConexoesRoute
+  ConversasRoute: typeof ConversasRoute
   IaRoute: typeof IaRoute
   MatchRoute: typeof MatchRoute
   OportunidadesRoute: typeof OportunidadesRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/conexoes'
       fullPath: '/conexoes'
       preLoaderRoute: typeof ConexoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conversas': {
+      id: '/conversas'
+      path: '/conversas'
+      fullPath: '/conversas'
+      preLoaderRoute: typeof ConversasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ia': {
@@ -178,6 +198,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConexoesRoute: ConexoesRoute,
+  ConversasRoute: ConversasRoute,
   IaRoute: IaRoute,
   MatchRoute: MatchRoute,
   OportunidadesRoute: OportunidadesRoute,

@@ -35,3 +35,5 @@ use the editor.
 - Persist prices through the authenticated validation function and enforce recalculation with a database trigger; client-provided totals are never authoritative.
 - Load public marketplace data through the public read-only server function and Query loader; private user data uses the generated RLS client and AI requests use authenticated middleware.
 - Use database migrations through the Lovable Database tool and private usage reservations before inference; no application-created fake rows or automatic AI replays.
+- Create bilateral matches through the transactional connection RPC with a canonical participant pair and opportunity scope; networking is the only scope without an opportunity and legacy interests never silently become matches.
+- Write chat messages only through the participant-checked idempotent RPC, and subscribe to filtered inserts with teardown; matches retain history after closure and archives belong to each participant.

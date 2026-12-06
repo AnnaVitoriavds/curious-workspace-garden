@@ -15,6 +15,20 @@
       "when": 1796568634218,
       "tag": "0001_validate_pricing_results",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796568966728,
+      "tag": "0002_bilateral_matches_private_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796569102950,
+      "tag": "0003_ten_free_super_matches_daily",
+      "breakpoints": true
     }
   ]
 }

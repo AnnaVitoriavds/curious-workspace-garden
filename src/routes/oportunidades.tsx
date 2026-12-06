@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import {
   BriefcaseBusiness,
@@ -11,6 +12,8 @@ import {
   X,
   Clock,
   CircleCheck,
+  Heart,
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -20,6 +23,9 @@ import { money } from "@/lib/conecta/pricing";
 import { useSession } from "@/components/conecta/session";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { performConnection } from "@/lib/conecta/connections.functions";
+import { useConnections, connectionKey } from "@/components/conecta/use-connections";
+import { MatchCelebration } from "@/components/conecta/match-celebration";
 const category = z.enum(["freelancer", "servicos", "empregos"]);
 const formSchema = z.object({
   title: z.string().trim().min(3).max(160),
@@ -46,6 +52,14 @@ function Marketplace() {
   const { data } = useSuspenseQuery(publicOptions);
   const { user, signIn } = useSession();
   const qc = useQueryClient();
+  const connect = useServerFn(performConnection);
+  const { data: connections } = useConnections();
+  const [match, setMatch] = useState<{
+    id: string;
+    name: string;
+    ownName: string;
+    mode: string;
+  } | null>(null);
   const search = Route.useSearch();
   const [mode, setMode] = useState<"freelancer" | "servicos" | "empregos">(
     search.categoria ?? "freelancer",
@@ -69,6 +83,43 @@ function Marketplace() {
         .toLocaleLowerCase()
         .includes(q.toLocaleLowerCase()),
   );
+  async function expressInterest(action: "interest" | "super") {
+    if (!user) {
+      signIn();
+      return;
+    }
+    if (!selected || busy) return;
+    setBusy(true);
+    try {
+      const result = await connect({
+        data: {
+          targetId: selected.owner_id,
+          mode: category.parse(selected.category),
+          action,
+          opportunityId: selected.id,
+        },
+      });
+      qc.invalidateQueries({ queryKey: connectionKey(user.id) });
+      if (result.matchId) {
+        setMatch({
+          id: result.matchId,
+          name: data.profiles.find((p) => p.id === selected.owner_id)?.name ?? "Sua conexão",
+          ownName: connections?.profile?.name ?? "Você",
+          mode: selected.category,
+        });
+        setSelected(null);
+      } else
+        toast.success(
+          action === "super"
+            ? "Super Match enviado para esta oportunidade."
+            : "Interesse enviado. O match depende do interesse do contratante.",
+        );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível registrar o interesse.");
+    } finally {
+      setBusy(false);
+    }
+  }
   async function submit() {
     if (!user) {
       signIn();
@@ -343,13 +394,32 @@ function Marketplace() {
               Encerrar oportunidade
             </Button>
           ) : (
-            <p className="form-note">
-              A contratação e as candidaturas serão disponibilizadas em uma próxima etapa. Esta
-              publicação não representa um contrato.
-            </p>
+            <div>
+              <div className="flex gap-2 mt-3">
+                <Button
+                  className="flex-1"
+                  disabled={busy}
+                  onClick={() => expressInterest("interest")}
+                >
+                  <Heart />
+                  {selected?.category === "empregos"
+                    ? "Tenho interesse na vaga"
+                    : "Tenho interesse"}
+                </Button>
+                <Button variant="outline" disabled={busy} onClick={() => expressInterest("super")}>
+                  <Star />
+                  Super Match
+                </Button>
+              </div>
+              <p className="form-note">
+                O interesse fica vinculado a esta oportunidade. A conversa abre apenas quando for
+                mútuo; nenhum contrato é criado.
+              </p>
+            </div>
           )}
         </DialogContent>
       </Dialog>
+      <MatchCelebration match={match} onClose={() => setMatch(null)} />
     </>
   );
 }

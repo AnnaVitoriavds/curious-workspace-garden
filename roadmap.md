@@ -7,9 +7,17 @@
 - [x] Deterministic pricing calculator, saved simulations, real AI assistant with private history.
 - [x] Desktop/mobile and signed-in flow verification.
 
-## Further stages (depend on commercial rules and real marketplace activity)
-- [ ] Bilateral opportunity matching, chat, configurable Super Matches and scoring: requires opportunity-specific matching preferences and free Super Match policy.
+## Current stage: real connections and private conversations
+- [x] Opportunity-specific bilateral matches and independent networking matches.
+- [x] Super Matches with configurable free quota and recipient notifications.
+- [x] Skill-based compatibility with explicit missing-data limitations.
+- [x] Private chat, unread indicators, archiving and end-to-end access tests.
+
+## Further stages
 - [ ] Structured briefing-to-publication and branded proposal workflows: requires commercial proposal identity and approval rules.
 - [ ] Contracts, payments and project management: payment provider and fee rules required.
 - [ ] Verified reputation, competencies, professional passport: verification policy required.
 - [ ] Admin tools, market analytics: roles and sufficient real activity required.
+
+## Confirmed commercial rule
+- [x] Set and test 10 free Super Matches per person per day.

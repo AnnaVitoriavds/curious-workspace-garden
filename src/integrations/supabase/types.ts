@@ -106,6 +106,191 @@ export type Database = {
         }
         Relationships: []
       }
+      connection_actions: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          id: string
+          mode: string
+          opportunity_id: string | null
+          scope: string
+          target_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          id?: string
+          mode: string
+          opportunity_id?: string | null
+          scope: string
+          target_id: string
+          updated_at?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          id?: string
+          mode?: string
+          opportunity_id?: string | null
+          scope?: string
+          target_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connection_actions_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      connection_messages: {
+        Row: {
+          client_key: string
+          content: string
+          created_at: string
+          id: string
+          match_id: string
+          sender_id: string
+          seq: number
+        }
+        ComputedFields: never
+        Insert: {
+          client_key: string
+          content: string
+          created_at?: string
+          id?: string
+          match_id: string
+          sender_id: string
+          seq?: never
+        }
+        Update: {
+          client_key?: string
+          content?: string
+          created_at?: string
+          id?: string
+          match_id?: string
+          sender_id?: string
+          seq?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connection_messages_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "professional_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      connection_notifications: {
+        Row: {
+          action_id: string | null
+          actor_id: string
+          created_at: string
+          id: string
+          kind: string
+          match_id: string | null
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_id?: string | null
+          actor_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          match_id?: string | null
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          action_id?: string | null
+          actor_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          match_id?: string | null
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connection_notifications_action_id_fkey"
+            columns: ["action_id"]
+            isOneToOne: false
+            referencedRelation: "connection_actions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "connection_notifications_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "professional_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_members: {
+        Row: {
+          archived: boolean
+          id: string
+          last_read_seq: number
+          match_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived?: boolean
+          id?: string
+          last_read_seq?: number
+          match_id: string
+          user_id: string
+        }
+        Update: {
+          archived?: boolean
+          id?: string
+          last_read_seq?: number
+          match_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "match_members_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "professional_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      match_settings: {
+        Row: {
+          id: boolean
+          super_daily_limit: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          super_daily_limit?: number
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          super_daily_limit?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       opportunities: {
         Row: {
           budget: number
@@ -210,6 +395,51 @@ export type Database = {
           },
         ]
       }
+      professional_matches: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          id: string
+          mode: string
+          opportunity_id: string | null
+          scope: string
+          status: string
+          user_a: string
+          user_b: string
+        }
+        ComputedFields: never
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          mode: string
+          opportunity_id?: string | null
+          scope: string
+          status?: string
+          user_a: string
+          user_b: string
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          mode?: string
+          opportunity_id?: string | null
+          scope?: string
+          status?: string
+          user_a?: string
+          user_b?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_matches_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           available: boolean
@@ -250,15 +480,91 @@ export type Database = {
         }
         Relationships: []
       }
+      super_match_usage: {
+        Row: {
+          action_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          action_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "super_match_usage_action_id_fkey"
+            columns: ["action_id"]
+            isOneToOne: true
+            referencedRelation: "connection_actions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      close_connection: { Args: { _match: string }; Returns: undefined }
+      connect_professional: {
+        Args: {
+          _action: string
+          _mode: string
+          _opportunity?: string
+          _target: string
+        }
+        Returns: Json
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       reserve_ai_request: { Args: { _tool: string }; Returns: string }
+      send_connection_message: {
+        Args: { _client_key: string; _content: string; _match: string }
+        Returns: string
+      }
+      set_connection_state: {
+        Args: { _archived?: boolean; _match: string; _read_seq?: number }
+        Returns: undefined
+      }
+      undo_connection_pass: { Args: { _action_id: string }; Returns: undefined }
+      update_match_settings: { Args: { _limit: number }; Returns: undefined }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -385,6 +691,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import {
   HeartHandshake,
   Heart,
@@ -11,78 +12,126 @@ import {
   UserRound,
   ArrowRight,
   Info,
+  Star,
+  BriefcaseBusiness,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { publicOptions } from "@/lib/conecta/data.functions";
 import { pageHead } from "@/lib/conecta/meta";
 import { money } from "@/lib/conecta/pricing";
 import { useSession } from "@/components/conecta/session";
-import { supabase } from "@/integrations/supabase/client";
+import { useConnections, connectionKey } from "@/components/conecta/use-connections";
+import { MatchCelebration } from "@/components/conecta/match-celebration";
+import { performConnection, undoPass } from "@/lib/conecta/connections.functions";
+import {
+  modeSchema,
+  modeLabel,
+  skillCompatibility,
+  remainingSuperMatches,
+  type ConnectionMode,
+} from "@/lib/conecta/connections";
 import { toast } from "sonner";
 export const Route = createFileRoute("/match")({
   head: () =>
     pageHead(
       "Conecta Match",
-      "Descubra profissionais reais e salve conexões com privacidade, transparência e decisões humanas.",
+      "Conexões bilaterais reais, modalidades independentes e Super Matches sem contratação automática.",
     ),
-  loader: ({ context }) => context.queryClient.ensureQueryData(publicOptions),
   component: MatchPage,
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicOptions),
 });
 function MatchPage() {
   const { data } = useSuspenseQuery(publicOptions);
   const { user, signIn } = useSession();
+  const { data: connections } = useConnections();
   const qc = useQueryClient();
-  const [mode, setMode] = useState<"freelancer" | "networking">("freelancer");
+  const connect = useServerFn(performConnection);
+  const undo = useServerFn(undoPass);
+  const [mode, setMode] = useState<ConnectionMode>("freelancer");
+  const [opportunity, setOpportunity] = useState("");
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [last, setLast] = useState<{ id: string; index: number } | null>(null);
+  const [match, setMatch] = useState<{
+    id: string;
+    name: string;
+    ownName: string;
+    mode: string;
+  } | null>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const owned = (connections?.opportunities ?? []).filter((o) => o.category === mode);
+  const activeOp = owned.find((o) => o.id === opportunity);
   const profiles = data.profiles.filter((p) => p.id !== user?.id && p.available);
   const profile = profiles[index];
-  async function action(a: "interest" | "pass" | "saved") {
+  const compatibility =
+    activeOp && profile ? skillCompatibility(activeOp.skills, profile.skills) : null;
+  useEffect(() => {
+    setIndex(0);
+    setLast(null);
+    setOpportunity("");
+    setExpanded(false);
+  }, [mode, user?.id]);
+  async function action(a: "interest" | "super" | "pass" | "saved") {
     if (!user) {
       signIn();
       return;
     }
     if (!profile || busy) return;
+    if (!connections?.profile?.is_public) {
+      toast.error("Publique seu perfil antes de se conectar.");
+      return;
+    }
+    if (mode !== "networking" && !activeOp) {
+      toast.error("Escolha uma oportunidade sua para esta conexão.");
+      return;
+    }
     setBusy(true);
-    const { error } = await supabase
-      .from("professional_interests")
-      .upsert(
-        { user_id: user.id, target_id: profile.id, mode, action: a },
-        { onConflict: "user_id,target_id,mode" },
-      );
-    setBusy(false);
-    if (error) {
-      toast.error("Não foi possível registrar a conexão.");
-      return;
+    try {
+      const result = await connect({
+        data: {
+          targetId: profile.id,
+          mode,
+          action: a,
+          ...(activeOp ? { opportunityId: activeOp.id } : {}),
+        },
+      });
+      if (a === "pass") setLast({ id: result.actionId, index });
+      setIndex((i) => i + 1);
+      setExpanded(false);
+      qc.invalidateQueries({ queryKey: connectionKey(user.id) });
+      qc.invalidateQueries({ queryKey: ["dashboard"] });
+      if (result.matchId)
+        setMatch({
+          id: result.matchId,
+          name: profile.name,
+          ownName: connections.profile.name,
+          mode,
+        });
+      else if (a === "super")
+        toast.success("Super Match enviado! A pessoa recebeu uma notificação especial.");
+      else if (a === "interest")
+        toast.success("Interesse enviado. O match depende do interesse da outra pessoa.");
+      else if (a === "saved") toast.success("Profissional salvo para esta oportunidade.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível registrar a conexão.");
+    } finally {
+      setBusy(false);
     }
-    if (a === "pass") setLast({ id: profile.id, index });
-    setIndex((i) => i + 1);
-    setExpanded(false);
-    qc.invalidateQueries({ queryKey: ["interests"] });
-    qc.invalidateQueries({ queryKey: ["dashboard"] });
-    if (a === "interest")
-      toast.success(
-        "Interesse registrado. Isso não representa uma contratação nem um match bilateral.",
-      );
-    else if (a === "saved") toast.success("Profissional salvo nas suas conexões.");
   }
-  async function undo() {
-    if (!last || !user) return;
-    const { error } = await supabase
-      .from("professional_interests")
-      .delete()
-      .eq("user_id", user.id)
-      .eq("target_id", last.id)
-      .eq("mode", mode);
-    if (error) {
-      toast.error("Não foi possível recuperar o perfil.");
-      return;
+  async function goBack() {
+    if (!last || busy) return;
+    setBusy(true);
+    try {
+      await undo({ data: { actionId: last.id } });
+      setIndex(last.index);
+      setLast(null);
+      qc.invalidateQueries({ queryKey: connectionKey(user?.id) });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível voltar.");
+    } finally {
+      setBusy(false);
     }
-    setIndex(last.index);
-    setLast(null);
-    qc.invalidateQueries({ queryKey: ["interests"] });
   }
   return (
     <>
@@ -94,7 +143,7 @@ function MatchPage() {
           <h1>
             Conecta Match <span className="hello-dot">✦</span>
           </h1>
-          <p>Pessoas, competências e caminhos que podem se encontrar.</p>
+          <p>O interesse se encontra. Uma nova possibilidade se abre.</p>
         </div>
         <Button asChild variant="outline">
           <Link to="/conexoes">
@@ -103,49 +152,97 @@ function MatchPage() {
         </Button>
       </div>
       <div className="match-modes segmented">
-        <Button
-          variant="ghost"
-          className={mode === "freelancer" ? "selected" : ""}
-          onClick={() => {
-            setMode("freelancer");
-            setIndex(0);
-            setLast(null);
-          }}
-        >
-          Freelancer
-        </Button>
-        <Button
-          variant="ghost"
-          className={mode === "networking" ? "selected" : ""}
-          onClick={() => {
-            setMode("networking");
-            setIndex(0);
-            setLast(null);
-          }}
-        >
-          Networking
-        </Button>
-        <Button asChild variant="ghost">
-          <Link to="/oportunidades" search={{ categoria: "servicos" }}>
-            Serviços
-          </Link>
-        </Button>
-        <Button asChild variant="ghost">
-          <Link to="/oportunidades" search={{ categoria: "empregos" }}>
-            Empregos
-          </Link>
-        </Button>
+        {modeSchema.options.map((m) => (
+          <Button
+            variant="ghost"
+            key={m}
+            className={mode === m ? "selected" : ""}
+            onClick={() => setMode(m)}
+          >
+            {modeLabel[m]}
+          </Button>
+        ))}
       </div>
+      <div className="match-context-bar">
+        {mode === "networking" ? (
+          <div>
+            <HeartHandshake size={18} />
+            <span>Conexões profissionais sem vínculo com uma contratação.</span>
+          </div>
+        ) : (
+          <label className="field-label">
+            Conectar para uma oportunidade minha
+            <select
+              className="field"
+              aria-label="Oportunidade para o match"
+              value={opportunity}
+              onChange={(e) => {
+                setOpportunity(e.target.value);
+                setIndex(0);
+              }}
+            >
+              <option value="">
+                Escolha um{" "}
+                {mode === "empregos" ? "emprego" : mode === "servicos" ? "serviço" : "projeto"}{" "}
+                publicado
+              </option>
+              {owned.map((o) => (
+                <option key={o.id} value={o.id}>
+                  {o.title}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <span className="super-quota">
+          <Star size={16} />
+          {user
+            ? remainingSuperMatches(connections?.superUsed ?? 0, connections?.superLimit ?? 10)
+            : 10}{" "}
+          Super Matches disponíveis hoje
+        </span>
+      </div>
+      {user && !connections?.profile?.is_public && (
+        <div className="match-profile-note">
+          <Info size={16} />
+          <span>Seu perfil precisa estar público para receber e demonstrar interesse.</span>
+          <Button asChild variant="link">
+            <Link to="/perfil">
+              Completar perfil <ArrowRight />
+            </Link>
+          </Button>
+        </div>
+      )}
       <div className="match-stage">
         {profile ? (
           <>
             <article
+              key={`${profile.id}-${mode}`}
               className="professional-card"
               tabIndex={0}
+              onPointerDown={(e) => {
+                if ((e.target as HTMLElement).closest("button,a,input")) return;
+                pointer.current = { x: e.clientX, y: e.clientY };
+              }}
+              onPointerUp={(e) => {
+                const start = pointer.current;
+                pointer.current = null;
+                if (!start) return;
+                const dx = e.clientX - start.x,
+                  dy = e.clientY - start.y;
+                if (Math.abs(dx) > 85 && Math.abs(dx) > Math.abs(dy))
+                  action(dx > 0 ? "interest" : "pass");
+                else if (dy < -85 && Math.abs(dy) > Math.abs(dx)) action("super");
+              }}
+              onPointerCancel={() => {
+                pointer.current = null;
+              }}
               onKeyDown={(e) => {
                 if (e.target !== e.currentTarget) return;
+                if (["ArrowLeft", "ArrowRight", "ArrowUp"].includes(e.key)) e.preventDefault();
                 if (e.key === "ArrowRight") action("interest");
                 if (e.key === "ArrowLeft") action("pass");
+                if (e.key === "ArrowUp") action("super");
               }}
             >
               <div className="professional-cover">
@@ -169,6 +266,19 @@ function MatchPage() {
                     <span key={s}>{s}</span>
                   ))}
                 </div>
+                {compatibility?.percent !== null && compatibility?.percent !== undefined ? (
+                  <div className="compatibility-score">
+                    <strong>{compatibility.percent}%</strong>
+                    <div>
+                      <span>Competências em comum</span>
+                      <p>
+                        {compatibility.matched.length
+                          ? compatibility.matched.join(", ")
+                          : "Nenhuma competência declarada em comum."}
+                      </p>
+                    </div>
+                  </div>
+                ) : null}
                 <p className="professional-bio">
                   {expanded ? profile.bio : profile.bio.slice(0, 160)}
                   {!expanded && profile.bio.length > 160 ? "…" : ""}
@@ -180,8 +290,8 @@ function MatchPage() {
                 <div className="privacy-note">
                   <Info size={16} />
                   <p>
-                    Sem dados suficientes para calcular compatibilidade técnica. Competências
-                    declaradas pelo profissional.
+                    {compatibility?.limitation ??
+                      "Sem informações suficientes para calcular compatibilidade técnica completa. Competências declaradas pelo profissional."}
                   </p>
                 </div>
                 <Button variant="link" className="p-0" onClick={() => setExpanded((v) => !v)}>
@@ -196,7 +306,7 @@ function MatchPage() {
                 title="Voltar ao último perfil dispensado"
                 aria-label="Voltar ao último perfil dispensado"
                 disabled={!last || busy}
-                onClick={undo}
+                onClick={goBack}
               >
                 <RotateCcw />
               </Button>
@@ -220,6 +330,24 @@ function MatchPage() {
                 onClick={() => action("saved")}
               >
                 <Bookmark />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                className="super-button"
+                title="Super Match"
+                aria-label="Enviar Super Match"
+                disabled={
+                  busy ||
+                  (!!user &&
+                    remainingSuperMatches(
+                      connections?.superUsed ?? 0,
+                      connections?.superLimit ?? 10,
+                    ) === 0)
+                }
+                onClick={() => action("super")}
+              >
+                <Star />
               </Button>
               <Button
                 size="icon"
@@ -265,10 +393,11 @@ function MatchPage() {
       <div className="ai-disclosure">
         <HeartHandshake size={17} />
         <p>
-          Interesse não é contratação. O match bilateral e os Super Matches serão ativados em uma
-          etapa posterior, com regras próprias.
+          Match exige interesse das duas partes na mesma oportunidade ou no networking. Nunca
+          representa contratação automática.
         </p>
       </div>
+      <MatchCelebration match={match} onClose={() => setMatch(null)} />
     </>
   );
 }
