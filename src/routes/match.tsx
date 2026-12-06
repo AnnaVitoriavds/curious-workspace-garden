@@ -22,6 +22,7 @@ import { money } from "@/lib/conecta/pricing";
 import { useSession } from "@/components/conecta/session";
 import { useConnections, connectionKey } from "@/components/conecta/use-connections";
 import { MatchCelebration } from "@/components/conecta/match-celebration";
+import { PersonAvatar } from "@/components/conecta/person-avatar";
 import { performConnection, undoPass } from "@/lib/conecta/connections.functions";
 import {
   modeSchema,
@@ -58,6 +59,8 @@ function MatchPage() {
     name: string;
     ownName: string;
     mode: string;
+    avatarPath?: string | null;
+    ownAvatarPath?: string | null;
   } | null>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const owned = (connections?.opportunities ?? []).filter((o) => o.category === mode);
@@ -105,7 +108,9 @@ function MatchPage() {
         setMatch({
           id: result.matchId,
           name: profile.name,
+          avatarPath: profile.avatar_path,
           ownName: connections.profile.name,
+          ownAvatarPath: connections.profile.avatar_path,
           mode,
         });
       else if (a === "super")
@@ -246,9 +251,12 @@ function MatchPage() {
               }}
             >
               <div className="professional-cover">
-                <div className="professional-avatar">
-                  <UserRound size={54} />
-                </div>
+                <PersonAvatar
+                  className="professional-avatar"
+                  name={null}
+                  path={profile.avatar_path}
+                  fallback={<UserRound size={54} />}
+                />
                 <span className="info-chip">
                   <span className="status-dot" />
                   Disponível

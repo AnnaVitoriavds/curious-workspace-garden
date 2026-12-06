@@ -43,7 +43,7 @@ export const loadConnections = createServerFn({ method: "POST" })
         .limit(100),
       sb
         .from("profiles")
-        .select("id,name,title,skills,is_public")
+        .select("id,name,title,skills,is_public,avatar_path")
         .eq("id", context.userId)
         .maybeSingle(),
       sb
@@ -98,7 +98,7 @@ export const loadConnections = createServerFn({ method: "POST" })
       ids.length
         ? sb
             .from("profiles")
-            .select("id,name,title,skills,bio,location,hourly_rate,available")
+            .select("id,name,title,skills,bio,location,hourly_rate,available,avatar_path,service_intent")
             .in("id", ids)
         : Promise.resolve({ data: [], error: null }),
       opIds.length

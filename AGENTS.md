@@ -38,3 +38,5 @@ use the editor.
 - Create bilateral matches through the transactional connection RPC with a canonical participant pair and opportunity scope; networking is the only scope without an opportunity and legacy interests never silently become matches.
 - Write chat messages only through the participant-checked idempotent RPC, and subscribe to filtered inserts with teardown; matches retain history after closure and archives belong to each participant.
 - Store service onboarding intent in user-editable auth metadata, never as a permission role; the shared picker and session provider preserve the choice through OAuth without restricting marketplace access.
+- Store profile photos in the private avatars bucket under the owner's folder and show them through signed URLs via PersonAvatar; the workspace blocks public buckets and only public profiles' photos are readable.
+- Mirror the onboarding intent to profiles.service_intent for display only; it never grants permissions.

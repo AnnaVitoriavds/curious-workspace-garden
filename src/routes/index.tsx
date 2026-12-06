@@ -71,6 +71,10 @@ function Dashboard() {
             <span className="hello-dot">✦</span>
           </h1>
           <p>Oportunidades certas, conexões reais e inteligência para ir além.</p>
+          <p className="mt-2 text-sm font-medium text-primary">
+            Plataforma 100% gratuita. Quem contrata paga apenas uma taxa conforme o valor de cada
+            projeto.
+          </p>
         </div>
         <Button asChild variant="outline" className="heading-button">
           <Link to="/perfil">

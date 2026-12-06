@@ -1,4 +1,7 @@
 import { Link, useLocation } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { PersonAvatar } from "./person-avatar";
+import { intentLabel } from "@/lib/conecta/avatar";
 import {
   LayoutDashboard,
   BriefcaseBusiness,
@@ -46,6 +49,19 @@ export function Shell({ children }: { children: ReactNode }) {
     (typeof user?.user_metadata["full_name"] === "string"
       ? user.user_metadata["full_name"].split(" ")[0]
       : undefined) ?? "Sua conta";
+  const { data: own } = useQuery({
+    queryKey: ["profile", user?.id, "avatar"],
+    enabled: !!user,
+    queryFn: async () => {
+      if (!user) return null;
+      const { data } = await supabase
+        .from("profiles")
+        .select("avatar_path,service_intent")
+        .eq("id", user.id)
+        .maybeSingle();
+      return data;
+    },
+  });
   function toggleTheme() {
     setDark((v) => !v);
     document.documentElement.classList.toggle("dark");
@@ -123,10 +139,20 @@ export function Shell({ children }: { children: ReactNode }) {
             </Button>
           </div>
           <div className="sidebar-account">
-            <span className="avatar">{user ? name.slice(0, 1) : <UserRound size={18} />}</span>
+            {user ? (
+              <PersonAvatar name={name} path={own?.avatar_path} />
+            ) : (
+              <span className="avatar">
+                <UserRound size={18} />
+              </span>
+            )}
             <div>
               <strong>{user ? name : "Vamos nos conectar?"}</strong>
-              <span>{user ? "Conta profissional" : "Entre para começar"}</span>
+              <span>
+                {user
+                  ? (intentLabel(own?.service_intent) ?? "Conta profissional")
+                  : "Entre para começar"}
+              </span>
             </div>
             <Button
               variant="ghost"

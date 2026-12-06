@@ -1,12 +1,20 @@
 import { Link } from "@tanstack/react-router";
 import { HeartHandshake, MessageCircle, ArrowRight, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PersonAvatar } from "./person-avatar";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 export function MatchCelebration({
   match,
   onClose,
 }: {
-  match: { id: string; name: string; ownName: string; mode: string } | null;
+  match: {
+    id: string;
+    name: string;
+    ownName: string;
+    mode: string;
+    avatarPath?: string | null;
+    ownAvatarPath?: string | null;
+  } | null;
   onClose: () => void;
 }) {
   return (
@@ -29,12 +37,22 @@ export function MatchCelebration({
         <DialogDescription>Grandes oportunidades começam com boas conexões.</DialogDescription>
         <div className="match-duo">
           <div>
-            <span className="match-duo-avatar">{match?.ownName.slice(0, 1) || <UserRound />}</span>
+            <PersonAvatar
+              className="match-duo-avatar"
+              name={match?.ownName}
+              path={match?.ownAvatarPath}
+              fallback={<UserRound />}
+            />
             <strong>{match?.ownName || "Você"}</strong>
           </div>
           <HeartHandshake className="text-primary" />
           <div>
-            <span className="match-duo-avatar">{match?.name.slice(0, 1) || <UserRound />}</span>
+            <PersonAvatar
+              className="match-duo-avatar"
+              name={match?.name}
+              path={match?.avatarPath}
+              fallback={<UserRound />}
+            />
             <strong>{match?.name || "Sua conexão"}</strong>
           </div>
         </div>

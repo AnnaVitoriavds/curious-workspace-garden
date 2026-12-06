@@ -27,7 +27,7 @@ export const publicData = createServerFn({ method: "GET" }).handler(async () => 
       .limit(100),
     client
       .from("profiles")
-      .select("id,name,title,bio,location,skills,hourly_rate,available")
+      .select("id,name,title,bio,location,skills,hourly_rate,available,avatar_path,service_intent")
       .eq("is_public", true)
       .limit(100),
   ]);

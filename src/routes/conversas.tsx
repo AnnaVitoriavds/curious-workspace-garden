@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { PersonAvatar } from "@/components/conecta/person-avatar";
+import { intentLabel } from "@/lib/conecta/avatar";
 import { z } from "zod";
 import { useState, useEffect, useRef } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -59,6 +61,9 @@ function Conversations() {
     (m) => Boolean(data?.members.find((p) => p.match_id === m.id)?.archived) === archived,
   );
   const selected = data?.matches.find((m) => m.id === active);
+  function otherPerson(m: { user_a: string; user_b: string }) {
+    return data?.people.find((p) => p.id === (m.user_a === user?.id ? m.user_b : m.user_a));
+  }
   function otherName(m: { user_a: string; user_b: string }) {
     return (
       data?.people.find((p) => p.id === (m.user_a === user?.id ? m.user_b : m.user_a))?.name ??
@@ -123,6 +128,7 @@ function Conversations() {
               {visible.length ? (
                 visible.map((m) => {
                   const name = otherName(m);
+                  const person = otherPerson(m);
                   const unread = (data?.notifications ?? []).some(
                     (n) => n.match_id === m.id && n.kind === "message" && !n.read_at,
                   );
@@ -133,9 +139,14 @@ function Conversations() {
                       key={m.id}
                       onClick={() => setActive(m.id)}
                     >
-                      <span className="avatar">{name.slice(0, 1)}</span>
+                      <PersonAvatar name={name} path={person?.avatar_path} />
                       <span className="chat-thread-copy">
                         <strong>{name}</strong>
+                        {intentLabel(person?.service_intent) && (
+                          <em className="text-xs not-italic text-primary">
+                            {intentLabel(person?.service_intent)}
+                          </em>
+                        )}
                         <span>
                           {data?.contexts.find((o) => o.id === m.opportunity_id)?.title ??
                             modeLabel[m.mode as ConnectionMode]}
@@ -171,6 +182,8 @@ function Conversations() {
               key={`${selected.id}-${user.id}`}
               matchId={selected.id}
               name={otherName(selected)}
+              avatarPath={otherPerson(selected)?.avatar_path ?? null}
+              role={intentLabel(otherPerson(selected)?.service_intent)}
               contextTitle={
                 data?.contexts.find((o) => o.id === selected.opportunity_id)?.title ??
                 modeLabel[selected.mode as ConnectionMode]
@@ -216,11 +229,15 @@ function HeartSymbol() {
 function ChatThread({
   matchId,
   name,
+  avatarPath,
+  role,
   contextTitle,
   onBack,
 }: {
   matchId: string;
   name: string;
+  avatarPath: string | null;
+  role: string | null;
   contextTitle: string;
   onBack: () => void;
 }) {
@@ -371,10 +388,10 @@ function ChatThread({
         >
           <ArrowLeft />
         </Button>
-        <span className="avatar">{name.slice(0, 1)}</span>
+        <PersonAvatar name={name} path={avatarPath} />
         <div>
           <h2>{name}</h2>
-          <p>{contextTitle}</p>
+          <p>{role ? `${role} · ${contextTitle}` : contextTitle}</p>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

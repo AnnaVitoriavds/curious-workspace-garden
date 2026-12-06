@@ -24,3 +24,9 @@
 
 ## Login objective
 - [x] Ask whether the person offers services or wants to hire, retain the choice after login, and allow changes from the profile.
+
+## Profile photos and business model
+- [x] Profile photo upload, shown in profile, matches, opportunities and conversations.
+- [x] Conversations show whether each person is a service provider or a hirer.
+- [x] Communicate that the platform is free for everyone.
+- [ ] Hirer fees (5%–30% by project value the provider sets): waiting for the exact brackets.

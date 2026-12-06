@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
-import { UserRound, Save, ShieldCheck } from "lucide-react";
+import { UserRound, Save, ShieldCheck, Camera, Trash2 } from "lucide-react";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/components/conecta/session";
@@ -10,6 +10,8 @@ import { pageHead } from "@/lib/conecta/meta";
 import { toast } from "sonner";
 import { ServiceIntentPicker } from "@/components/conecta/service-intent-picker";
 import { serviceIntent, type ServiceIntent } from "@/lib/conecta/service-intent";
+import { PersonAvatar } from "@/components/conecta/person-avatar";
+import { avatarBucket, avatarError, avatarPathFor } from "@/lib/conecta/avatar";
 export const Route = createFileRoute("/perfil")({
   head: () =>
     pageHead(
@@ -35,6 +37,7 @@ function ProfilePage() {
   const [busy, setBusy] = useState(false);
   const [intent, setIntent] = useState<ServiceIntent | null>(null);
   const [savingIntent, setSavingIntent] = useState(false);
+  const [uploading, setUploading] = useState(false);
   useEffect(() => {
     setIntent(serviceIntent(user?.user_metadata["service_intent"]));
   }, [user]);
@@ -44,6 +47,8 @@ function ProfilePage() {
     try {
       const { error } = await supabase.auth.updateUser({ data: { service_intent: intent } });
       if (error) throw error;
+      await supabase.from("profiles").update({ service_intent: intent }).eq("id", user.id);
+      qc.invalidateQueries({ queryKey: ["profile"] });
       toast.success("Objetivo atualizado.");
     } catch {
       toast.error("Não foi possível atualizar seu objetivo.");
@@ -88,6 +93,54 @@ function ProfilePage() {
       setAvailable(true);
     }
   }, [profile, user?.id]);
+  async function changePhoto(file: File | undefined) {
+    if (!user || !file) return;
+    const problem = avatarError(file);
+    if (problem) {
+      toast.error(problem);
+      return;
+    }
+    setUploading(true);
+    try {
+      const path = avatarPathFor(user.id, file.type, Date.now());
+      const up = await supabase.storage
+        .from(avatarBucket)
+        .upload(path, file, { contentType: file.type, upsert: false });
+      if (up.error) throw up.error;
+      const { error } = await supabase
+        .from("profiles")
+        .upsert({ id: user.id, avatar_path: path }, { onConflict: "id" });
+      if (error) throw error;
+      const previous = profile?.avatar_path;
+      if (previous && previous !== path) await supabase.storage.from(avatarBucket).remove([previous]);
+      toast.success("Foto de perfil atualizada.");
+      qc.invalidateQueries({ queryKey: ["profile"] });
+      qc.invalidateQueries({ queryKey: ["public-marketplace"] });
+      qc.invalidateQueries({ queryKey: ["connections"] });
+    } catch {
+      toast.error("Não foi possível enviar a foto.");
+    } finally {
+      setUploading(false);
+    }
+  }
+  async function removePhoto() {
+    if (!user || !profile?.avatar_path) return;
+    setUploading(true);
+    const previous = profile.avatar_path;
+    const { error } = await supabase
+      .from("profiles")
+      .update({ avatar_path: null })
+      .eq("id", user.id);
+    if (!error) await supabase.storage.from(avatarBucket).remove([previous]);
+    setUploading(false);
+    if (error) toast.error("Não foi possível remover a foto.");
+    else {
+      toast.success("Foto removida.");
+      qc.invalidateQueries({ queryKey: ["profile"] });
+      qc.invalidateQueries({ queryKey: ["public-marketplace"] });
+      qc.invalidateQueries({ queryKey: ["connections"] });
+    }
+  }
   async function save() {
     if (!user) return;
     const parsed = schema.safeParse(form);
@@ -106,6 +159,7 @@ function ProfilePage() {
         .slice(0, 30),
       is_public: visible,
       available,
+      service_intent: serviceIntent(user.user_metadata["service_intent"]),
     });
     setBusy(false);
     if (error) toast.error("Não foi possível salvar o perfil.");
@@ -151,7 +205,44 @@ function ProfilePage() {
         </p>
       ) : (
         <section className="profile-form">
-          <div className="profile-avatar">{form.name.slice(0, 1) || <UserRound size={34} />}</div>
+          <div className="mb-8 flex flex-wrap items-center gap-4">
+            <PersonAvatar
+              className="profile-avatar mb-0!"
+              name={form.name}
+              path={profile?.avatar_path}
+              fallback={<UserRound size={34} />}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button asChild variant="outline" disabled={uploading}>
+                <label className="cursor-pointer">
+                  <Camera />
+                  {uploading
+                    ? "Enviando…"
+                    : profile?.avatar_path
+                      ? "Trocar foto"
+                      : "Adicionar foto de perfil"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    disabled={uploading}
+                    onChange={(e) => {
+                      void changePhoto(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </Button>
+              {profile?.avatar_path && (
+                <Button variant="ghost" disabled={uploading} onClick={removePhoto}>
+                  <Trash2 /> Remover foto
+                </Button>
+              )}
+            </div>
+            <p className="w-full text-xs text-muted-foreground">
+              JPG, PNG ou WebP até 3 MB. Aparece no seu perfil público, nos matches e nas conversas.
+            </p>
+          </div>
           <div className="field-grid">
             {[
               { key: "name" as const, label: "Nome profissional", max: 100 },

@@ -26,6 +26,7 @@ import { toast } from "sonner";
 import { performConnection } from "@/lib/conecta/connections.functions";
 import { useConnections, connectionKey } from "@/components/conecta/use-connections";
 import { MatchCelebration } from "@/components/conecta/match-celebration";
+import { PersonAvatar } from "@/components/conecta/person-avatar";
 const category = z.enum(["freelancer", "servicos", "empregos"]);
 const formSchema = z.object({
   title: z.string().trim().min(3).max(160),
@@ -59,6 +60,8 @@ function Marketplace() {
     name: string;
     ownName: string;
     mode: string;
+    avatarPath?: string | null;
+    ownAvatarPath?: string | null;
   } | null>(null);
   const search = Route.useSearch();
   const [mode, setMode] = useState<"freelancer" | "servicos" | "empregos">(
@@ -104,7 +107,9 @@ function Marketplace() {
         setMatch({
           id: result.matchId,
           name: data.profiles.find((p) => p.id === selected.owner_id)?.name ?? "Sua conexão",
+          avatarPath: data.profiles.find((p) => p.id === selected.owner_id)?.avatar_path ?? null,
           ownName: connections?.profile?.name ?? "Você",
+          ownAvatarPath: connections?.profile?.avatar_path ?? null,
           mode: selected.category,
         });
         setSelected(null);
@@ -373,6 +378,18 @@ function Marketplace() {
               <span key={s}>{s}</span>
             ))}
           </div>
+          {(() => {
+            const owner = data.profiles.find((p) => p.id === selected?.owner_id);
+            return owner ? (
+              <div className="flex items-center gap-3 border-t border-border pt-4">
+                <PersonAvatar name={owner.name} path={owner.avatar_path} />
+                <div className="min-w-0">
+                  <strong className="block truncate text-sm">{owner.name}</strong>
+                  <span className="text-xs text-muted-foreground">Publicado por</span>
+                </div>
+              </div>
+            ) : null;
+          })()}
           {user && selected?.owner_id === user.id ? (
             <Button
               variant="outline"

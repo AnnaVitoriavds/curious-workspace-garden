@@ -443,6 +443,7 @@ export type Database = {
       profiles: {
         Row: {
           available: boolean
+          avatar_path: string | null
           bio: string
           created_at: string
           hourly_rate: number
@@ -450,12 +451,14 @@ export type Database = {
           is_public: boolean
           location: string
           name: string
+          service_intent: string | null
           skills: string[]
           title: string
         }
         ComputedFields: never
         Insert: {
           available?: boolean
+          avatar_path?: string | null
           bio?: string
           created_at?: string
           hourly_rate?: number
@@ -463,11 +466,13 @@ export type Database = {
           is_public?: boolean
           location?: string
           name?: string
+          service_intent?: string | null
           skills?: string[]
           title?: string
         }
         Update: {
           available?: boolean
+          avatar_path?: string | null
           bio?: string
           created_at?: string
           hourly_rate?: number
@@ -475,6 +480,7 @@ export type Database = {
           is_public?: boolean
           location?: string
           name?: string
+          service_intent?: string | null
           skills?: string[]
           title?: string
         }

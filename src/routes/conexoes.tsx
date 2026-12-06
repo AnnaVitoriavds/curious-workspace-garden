@@ -33,6 +33,7 @@ import {
   type ConnectionMode,
 } from "@/lib/conecta/connections";
 import { MatchCelebration } from "@/components/conecta/match-celebration";
+import { PersonAvatar } from "@/components/conecta/person-avatar";
 import { pageHead } from "@/lib/conecta/meta";
 import { toast } from "sonner";
 export const Route = createFileRoute("/conexoes")({
@@ -62,6 +63,8 @@ function Connections() {
     name: string;
     ownName: string;
     mode: string;
+    avatarPath?: string | null;
+    ownAvatarPath?: string | null;
   } | null>(null);
   const qc = useQueryClient();
   const connect = useServerFn(performConnection);
@@ -100,7 +103,9 @@ function Connections() {
         setMatch({
           id: result.matchId,
           name: data?.people.find((p) => p.id === a.actor_id)?.name ?? "Sua conexão",
+          avatarPath: data?.people.find((p) => p.id === a.actor_id)?.avatar_path ?? null,
           ownName: data?.profile?.name ?? "Você",
+          ownAvatarPath: data?.profile?.avatar_path ?? null,
           mode: a.mode,
         });
       else toast.success("Interesse retribuído.");
@@ -227,7 +232,7 @@ function Connections() {
                   return (
                     <article className="connection-card" key={m.id}>
                       <div className="flex items-center gap-3">
-                        <span className="avatar">{person?.name.slice(0, 1) || <UserRound />}</span>
+                        <PersonAvatar name={person?.name} path={person?.avatar_path} fallback={<UserRound />} />
                         <div>
                           <h3>{person?.name ?? "Perfil não público"}</h3>
                           <p>{person?.title ?? "Informações protegidas"}</p>
@@ -289,7 +294,7 @@ function Connections() {
                 );
                 return (
                   <div key={a.id} className="history-row connection-action-row">
-                    <span className="avatar">{p?.name.slice(0, 1) || <UserRound size={19} />}</span>
+                    <PersonAvatar name={p?.name} path={p?.avatar_path} fallback={<UserRound size={19} />} />
                     <div>
                       <strong>{p?.name ?? "Perfil não público ou indisponível"}</strong>
                       <p>

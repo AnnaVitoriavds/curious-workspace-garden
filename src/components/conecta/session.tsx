@@ -59,6 +59,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       const { data, error } = await supabase.auth.updateUser({ data: { service_intent: value } });
       if (error) throw error;
       setUser(data.user);
+      // Display-only mirror so conversation partners see "prestador" or "contratante".
+      await supabase.from("profiles").update({ service_intent: value }).eq("id", data.user.id);
+      void queryClient.invalidateQueries({ queryKey: ["profile"] });
       sessionStorage.removeItem(pendingIntentKey);
       setOpen(false);
     } catch {

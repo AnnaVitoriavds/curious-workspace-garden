@@ -1,0 +1,7 @@
+ALTER TABLE public.profiles ADD COLUMN avatar_path text CHECK (avatar_path IS NULL OR (length(avatar_path) <= 200 AND avatar_path LIKE id::text || '/%'));
+ALTER TABLE public.profiles ADD COLUMN service_intent text CHECK (service_intent IS NULL OR service_intent IN ('provide','hire'));
+COMMENT ON COLUMN public.profiles.service_intent IS 'Display-only mirror of the onboarding choice; never used for authorization.';
+CREATE POLICY avatars_owner_insert ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY avatars_owner_update ON storage.objects FOR UPDATE TO authenticated USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text) WITH CHECK (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY avatars_owner_delete ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'avatars' AND (storage.foldername(name))[1] = auth.uid()::text);
+CREATE POLICY avatars_read ON storage.objects FOR SELECT TO anon, authenticated USING (bucket_id = 'avatars' AND ((storage.foldername(name))[1] = auth.uid()::text OR EXISTS (SELECT 1 FROM public.profiles p WHERE p.avatar_path = storage.objects.name AND p.is_public)));
