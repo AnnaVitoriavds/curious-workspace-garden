@@ -48,3 +48,15 @@ export function calculatePrice(input: PricingInput) {
 }
 export const money = (v: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
+
+export function hirerFeeRate(projectValue: number) {
+  if (projectValue <= 500) return 5;
+  if (projectValue <= 2000) return 10;
+  if (projectValue <= 10000) return 20;
+  return 30;
+}
+export function hirerFee(projectValue: number) {
+  const rate = hirerFeeRate(projectValue);
+  const fee = round((projectValue * rate) / 100);
+  return { rate, fee, hirerTotal: round(projectValue + fee) };
+}

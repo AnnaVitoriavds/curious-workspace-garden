@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculatePrice, initialPricing, pricingSchema } from "./pricing";
+import { calculatePrice, hirerFee, hirerFeeRate, initialPricing, pricingSchema } from "./pricing";
 describe("Sustainable pricing", () => {
   it("covers labor and operational costs in the minimum price", () => {
     const r = calculatePrice({
@@ -75,4 +75,11 @@ describe("Sustainable pricing", () => {
     });
     expect(r.installment).toBe(250);
   });
+});
+describe("Hirer fee brackets", () => {
+  it("charges 5% up to R$ 500", () => expect(hirerFeeRate(500)).toBe(5));
+  it("charges 10% up to R$ 2.000", () => expect(hirerFeeRate(2000)).toBe(10));
+  it("charges 20% up to R$ 10.000", () => expect(hirerFeeRate(10000)).toBe(20));
+  it("charges 30% above R$ 10.000", () => expect(hirerFeeRate(10000.01)).toBe(30));
+  it("adds the fee on top for the hirer", () => expect(hirerFee(1000)).toEqual({ rate: 10, fee: 100, hirerTotal: 1100 }));
 });

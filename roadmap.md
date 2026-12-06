@@ -29,4 +29,4 @@
 - [x] Profile photo upload, shown in profile, matches, opportunities and conversations.
 - [x] Conversations show whether each person is a service provider or a hirer.
 - [x] Communicate that the platform is free for everyone.
-- [ ] Hirer fees (5%–30% by project value the provider sets): waiting for the exact brackets.
+- [x] Hirer fee brackets shown in the price calculator (charging at payment time waits on a payment provider).

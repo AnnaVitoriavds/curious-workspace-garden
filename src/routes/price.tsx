@@ -19,6 +19,7 @@ import {
   calculatePrice,
   initialPricing,
   money,
+  hirerFee,
   pricingSchema,
   type PricingInput,
 } from "@/lib/conecta/pricing";
@@ -209,6 +210,19 @@ function PricePage() {
                   <strong>{money(result.minimum)}</strong>
                 </div>
               </div>
+              <div className="price-breakdown">
+                <div>
+                  <span>Taxa paga por quem contrata ({hirerFee(result.total).rate}%)</span>
+                  <strong>{money(hirerFee(result.total).fee)}</strong>
+                </div>
+                <div>
+                  <span>Total para quem contrata</span>
+                  <strong>{money(hirerFee(result.total).hirerTotal)}</strong>
+                </div>
+              </div>
+              <p className="form-note">
+                Você recebe o valor integral. A taxa é paga só por quem contrata: 5% até R$ 500, 10% até R$ 2.000, 20% até R$ 10.000 e 30% acima.
+              </p>
               <div className="margin-comparison">
                 <div>
                   <span>Margem efetiva</span>
