@@ -32,5 +32,6 @@ use the editor.
 ## Application architecture
 - Keep professional tools in dedicated TanStack content routes sharing the Conecta shell and one session provider; this preserves navigation and prevents competing auth listeners.
 - Keep price arithmetic in the browser-safe validated pricing module, separate from authenticated AI server functions; deterministic calculations must not depend on model output.
+- Persist prices through the authenticated validation function and enforce recalculation with a database trigger; client-provided totals are never authoritative.
 - Load public marketplace data through the public read-only server function and Query loader; private user data uses the generated RLS client and AI requests use authenticated middleware.
 - Use database migrations through the Lovable Database tool and private usage reservations before inference; no application-created fake rows or automatic AI replays.

@@ -1,19 +1,355 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { useSuspenseQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { z } from 'zod';
-import { BriefcaseBusiness, Plus, Search, MapPin, ArrowUpRight, X, Clock, CircleCheck } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { publicOptions } from '@/lib/conecta/data.functions';
-import { pageHead } from '@/lib/conecta/meta';
-import { money } from '@/lib/conecta/pricing';
-import { useSession } from '@/components/conecta/session';
-import { supabase } from '@/integrations/supabase/client';
-import { toast } from 'sonner';
-const category=z.enum(['freelancer','servicos','empregos']);
-const formSchema=z.object({title:z.string().trim().min(3).max(160),description:z.string().trim().min(10).max(4000),location:z.string().trim().min(2).max(120),budget:z.number().min(0).max(10000000),category});
-export const Route=createFileRoute('/oportunidades')({head:()=>pageHead('Oportunidades','Explore empregos, projetos freelancers e serviços em espaços separados e publique oportunidades reais na CONECTA IA.'),validateSearch:z.object({q:z.string().optional(),publicar:z.coerce.boolean().optional(),categoria:category.optional()}),loader:({context})=>context.queryClient.ensureQueryData(publicOptions),component:Marketplace});
-function Marketplace(){const {data}=useSuspenseQuery(publicOptions);const {user,signIn}=useSession();const qc=useQueryClient();const search=Route.useSearch();const [mode,setMode]=useState<'freelancer'|'servicos'|'empregos'>(search.categoria??'freelancer');const [q,setQ]=useState(search.q??'');const [publish,setPublish]=useState(search.publicar??false);const [selected,setSelected]=useState<(typeof data.opportunities)[number] | null>(null);const [busy,setBusy]=useState(false);const [form,setForm]=useState({title:'',description:'',location:'Remoto',budget:0,category:mode});const [skills,setSkills]=useState('');const filtered=data.opportunities.filter(o=>o.category===mode&&`${o.title} ${o.description} ${o.skills.join(' ')}`.toLocaleLowerCase().includes(q.toLocaleLowerCase()));
-async function submit(){if(!user){signIn();return;}const p=formSchema.safeParse(form);if(!p.success){toast.error('Informe título, descrição com ao menos 10 caracteres, localização e orçamento válido.');return;}setBusy(true);const {error}=await supabase.from('opportunities').insert({...p.data,owner_id:user.id,skills:skills.split(',').map(s=>s.trim().slice(0,80)).filter(Boolean).slice(0,30)});setBusy(false);if(error){toast.error('Não foi possível publicar.');return;}setPublish(false);setMode(form.category);setForm({title:'',description:'',location:'Remoto',budget:0,category:form.category});qc.invalidateQueries({queryKey:['public-marketplace']});toast.success('Sua oportunidade foi publicada.');}
-return <><div className="page-heading"><div><div className="eyebrow"><BriefcaseBusiness size={14}/> POSSIBILIDADES COM PROPÓSITO</div><h1>Oportunidades</h1><p>O próximo passo da sua carreira pode estar aqui.</p></div><Button onClick={()=>{if(!user)signIn();else setPublish(true);}}><Plus/>Publicar oportunidade</Button></div><div className="market-toolbar"><div className="segmented">{[{key:'freelancer' as const,label:'Freelancers'},{key:'servicos' as const,label:'Serviços'},{key:'empregos' as const,label:'Empregos'}].map(t=><Button key={t.key} variant="ghost" className={mode===t.key?'selected':''} onClick={()=>setMode(t.key)}>{t.label}</Button>)}</div><div className="market-search"><Search size={17}/><input value={q} onChange={e=>setQ(e.target.value)} placeholder="Buscar por título ou especialidade" aria-label="Filtrar oportunidades"/></div></div><div className="section-heading"><h2>{mode==='freelancer'?'Projetos para freelancers':mode==='servicos'?'Serviços para contratar':'Vagas de emprego'}</h2><span className="muted-chip">{filtered.length} {filtered.length===1?'oportunidade':'oportunidades'}</span></div>{!filtered.length?<div className="market-empty"><span className="empty-symbol"><BriefcaseBusiness size={34}/></span><h2>{q?'Nenhum resultado por enquanto.':'O próximo projeto ainda está por chegar.'}</h2><p>{q?'Tente outra especialidade ou categoria.':'Estamos construindo uma comunidade de oportunidades reais.\nSua publicação pode ser o começo de uma boa conexão.'}</p><Button variant="outline" onClick={()=>{if(!user)signIn();else{setForm(v=>({...v,category:mode}));setPublish(true);}}}><Plus/>Publicar a primeira oportunidade</Button></div>:<div className="market-grid">{filtered.map(o=><article className="opportunity-card" key={o.id}><div className="flex justify-between items-center"><span className="tool-icon blue"><BriefcaseBusiness/></span><span className="muted-chip">{o.category==='empregos'?'Emprego':o.category==='servicos'?'Serviço':'Freelancer'}</span></div><h3>{o.title}</h3><p>{o.description.slice(0,140)}{o.description.length>140?'…':''}</p><div className="skill-tags">{o.skills.slice(0,4).map(s=><span key={s}>{s}</span>)}</div><div className="opportunity-meta"><span><MapPin size={14}/>{o.location}</span><strong>{o.budget?money(o.budget):'A combinar'}</strong></div><Button variant="outline" className="w-full" onClick={()=>setSelected(o)}>Ver oportunidade <ArrowUpRight/></Button></article>)}</div>}<Dialog open={publish} onOpenChange={setPublish}><DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto"><DialogTitle>Uma oportunidade. Muitas possibilidades.</DialogTitle><DialogDescription>Publique uma necessidade real e mantenha os dados de contato fora da descrição pública.</DialogDescription>{!user?<Button onClick={signIn}>Entrar para publicar</Button>:<><label className="field-label">Tipo de oportunidade<select className="field" value={form.category} onChange={e=>{const v=category.safeParse(e.target.value);if(v.success)setForm(f=>({...f,category:v.data}));}}><option value="freelancer">Projeto freelancer</option><option value="servicos">Serviço</option><option value="empregos">Emprego</option></select></label><label className="field-label">Título<input className="field" value={form.title} maxLength={160} onChange={e=>setForm(f=>({...f,title:e.target.value}))}/></label><label className="field-label">Descrição e entregáveis<textarea className="field min-h-28" value={form.description} maxLength={4000} onChange={e=>setForm(f=>({...f,description:e.target.value}))}/></label><div className="field-grid"><label className="field-label">Localização<input className="field" value={form.location} maxLength={120} onChange={e=>setForm(f=>({...f,location:e.target.value}))}/></label><label className="field-label">{form.category==='empregos'?'Salário mensal (R$)':'Orçamento (R$)'}<input type="number" min="0" max="10000000" className="field" value={form.budget} onChange={e=>setForm(f=>({...f,budget:Number(e.target.value)}))}/></label></div><label className="field-label">Competências, separadas por vírgula<input className="field" value={skills} maxLength={2000} onChange={e=>setSkills(e.target.value)}/></label><Button disabled={busy} onClick={submit}><Plus/>{busy?'Publicando…':'Publicar oportunidade'}</Button></>}</DialogContent></Dialog><Dialog open={!!selected} onOpenChange={()=>setSelected(null)}><DialogContent><DialogTitle>{selected?.title}</DialogTitle><DialogDescription>{selected?.location} · {selected?.budget?money(selected.budget):'Valor a combinar'}</DialogDescription><p className="whitespace-pre-wrap text-sm leading-relaxed">{selected?.description}</p><div className="skill-tags">{selected?.skills.map(s=><span key={s}>{s}</span>)}</div>{user&&selected?.owner_id===user.id?<Button variant="outline" onClick={async()=>{if(!selected||!window.confirm('Encerrar esta oportunidade?'))return;const {error}=await supabase.from('opportunities').update({status:'closed'}).eq('id',selected.id);if(error)toast.error('Não foi possível encerrar.');else{setSelected(null);qc.invalidateQueries({queryKey:['public-marketplace']});toast.success('Oportunidade encerrada.');}}}><CircleCheck/>Encerrar oportunidade</Button>:<p className="form-note">A contratação e as candidaturas serão disponibilizadas em uma próxima etapa. Esta publicação não representa um contrato.</p>}</DialogContent></Dialog></>;}
+import { createFileRoute } from "@tanstack/react-router";
+import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { z } from "zod";
+import {
+  BriefcaseBusiness,
+  Plus,
+  Search,
+  MapPin,
+  ArrowUpRight,
+  X,
+  Clock,
+  CircleCheck,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { publicOptions } from "@/lib/conecta/data.functions";
+import { pageHead } from "@/lib/conecta/meta";
+import { money } from "@/lib/conecta/pricing";
+import { useSession } from "@/components/conecta/session";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+const category = z.enum(["freelancer", "servicos", "empregos"]);
+const formSchema = z.object({
+  title: z.string().trim().min(3).max(160),
+  description: z.string().trim().min(10).max(4000),
+  location: z.string().trim().min(2).max(120),
+  budget: z.number().min(0).max(10000000),
+  category,
+});
+export const Route = createFileRoute("/oportunidades")({
+  head: () =>
+    pageHead(
+      "Oportunidades",
+      "Explore empregos, projetos freelancers e serviços em espaços separados e publique oportunidades reais na CONECTA IA.",
+    ),
+  validateSearch: z.object({
+    q: z.string().optional(),
+    publicar: z.coerce.boolean().optional(),
+    categoria: category.optional(),
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicOptions),
+  component: Marketplace,
+});
+function Marketplace() {
+  const { data } = useSuspenseQuery(publicOptions);
+  const { user, signIn } = useSession();
+  const qc = useQueryClient();
+  const search = Route.useSearch();
+  const [mode, setMode] = useState<"freelancer" | "servicos" | "empregos">(
+    search.categoria ?? "freelancer",
+  );
+  const [q, setQ] = useState(search.q ?? "");
+  const [publish, setPublish] = useState(search.publicar ?? false);
+  const [selected, setSelected] = useState<(typeof data.opportunities)[number] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState({
+    title: "",
+    description: "",
+    location: "Remoto",
+    budget: 0,
+    category: mode,
+  });
+  const [skills, setSkills] = useState("");
+  const filtered = data.opportunities.filter(
+    (o) =>
+      o.category === mode &&
+      `${o.title} ${o.description} ${o.skills.join(" ")}`
+        .toLocaleLowerCase()
+        .includes(q.toLocaleLowerCase()),
+  );
+  async function submit() {
+    if (!user) {
+      signIn();
+      return;
+    }
+    const p = formSchema.safeParse(form);
+    if (!p.success) {
+      toast.error(
+        "Informe título, descrição com ao menos 10 caracteres, localização e orçamento válido.",
+      );
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.from("opportunities").insert({
+      ...p.data,
+      owner_id: user.id,
+      skills: skills
+        .split(",")
+        .map((s) => s.trim().slice(0, 80))
+        .filter(Boolean)
+        .slice(0, 30),
+    });
+    setBusy(false);
+    if (error) {
+      toast.error("Não foi possível publicar.");
+      return;
+    }
+    setPublish(false);
+    setMode(form.category);
+    setForm({ title: "", description: "", location: "Remoto", budget: 0, category: form.category });
+    qc.invalidateQueries({ queryKey: ["public-marketplace"] });
+    toast.success("Sua oportunidade foi publicada.");
+  }
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow">
+            <BriefcaseBusiness size={14} /> POSSIBILIDADES COM PROPÓSITO
+          </div>
+          <h1>Oportunidades</h1>
+          <p>O próximo passo da sua carreira pode estar aqui.</p>
+        </div>
+        <Button
+          onClick={() => {
+            if (!user) signIn();
+            else setPublish(true);
+          }}
+        >
+          <Plus />
+          Publicar oportunidade
+        </Button>
+      </div>
+      <div className="market-toolbar">
+        <div className="segmented">
+          {[
+            { key: "freelancer" as const, label: "Freelancers" },
+            { key: "servicos" as const, label: "Serviços" },
+            { key: "empregos" as const, label: "Empregos" },
+          ].map((t) => (
+            <Button
+              key={t.key}
+              variant="ghost"
+              className={mode === t.key ? "selected" : ""}
+              onClick={() => setMode(t.key)}
+            >
+              {t.label}
+            </Button>
+          ))}
+        </div>
+        <div className="market-search">
+          <Search size={17} />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Buscar por título ou especialidade"
+            aria-label="Filtrar oportunidades"
+          />
+        </div>
+      </div>
+      <div className="section-heading">
+        <h2>
+          {mode === "freelancer"
+            ? "Projetos para freelancers"
+            : mode === "servicos"
+              ? "Serviços para contratar"
+              : "Vagas de emprego"}
+        </h2>
+        <span className="muted-chip">
+          {filtered.length} {filtered.length === 1 ? "oportunidade" : "oportunidades"}
+        </span>
+      </div>
+      {!filtered.length ? (
+        <div className="market-empty">
+          <span className="empty-symbol">
+            <BriefcaseBusiness size={34} />
+          </span>
+          <h2>
+            {q ? "Nenhum resultado por enquanto." : "O próximo projeto ainda está por chegar."}
+          </h2>
+          <p>
+            {q
+              ? "Tente outra especialidade ou categoria."
+              : "Estamos construindo uma comunidade de oportunidades reais.\nSua publicação pode ser o começo de uma boa conexão."}
+          </p>
+          <Button
+            variant="outline"
+            onClick={() => {
+              if (!user) signIn();
+              else {
+                setForm((v) => ({ ...v, category: mode }));
+                setPublish(true);
+              }
+            }}
+          >
+            <Plus />
+            Publicar a primeira oportunidade
+          </Button>
+        </div>
+      ) : (
+        <div className="market-grid">
+          {filtered.map((o) => (
+            <article className="opportunity-card" key={o.id}>
+              <div className="flex justify-between items-center">
+                <span className="tool-icon blue">
+                  <BriefcaseBusiness />
+                </span>
+                <span className="muted-chip">
+                  {o.category === "empregos"
+                    ? "Emprego"
+                    : o.category === "servicos"
+                      ? "Serviço"
+                      : "Freelancer"}
+                </span>
+              </div>
+              <h3>{o.title}</h3>
+              <p>
+                {o.description.slice(0, 140)}
+                {o.description.length > 140 ? "…" : ""}
+              </p>
+              <div className="skill-tags">
+                {o.skills.slice(0, 4).map((s) => (
+                  <span key={s}>{s}</span>
+                ))}
+              </div>
+              <div className="opportunity-meta">
+                <span>
+                  <MapPin size={14} />
+                  {o.location}
+                </span>
+                <strong>{o.budget ? money(o.budget) : "A combinar"}</strong>
+              </div>
+              <Button variant="outline" className="w-full" onClick={() => setSelected(o)}>
+                Ver oportunidade <ArrowUpRight />
+              </Button>
+            </article>
+          ))}
+        </div>
+      )}
+      <Dialog open={publish} onOpenChange={setPublish}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogTitle>Uma oportunidade. Muitas possibilidades.</DialogTitle>
+          <DialogDescription>
+            Publique uma necessidade real e mantenha os dados de contato fora da descrição pública.
+          </DialogDescription>
+          {!user ? (
+            <Button onClick={signIn}>Entrar para publicar</Button>
+          ) : (
+            <>
+              <label className="field-label">
+                Tipo de oportunidade
+                <select
+                  className="field"
+                  value={form.category}
+                  onChange={(e) => {
+                    const v = category.safeParse(e.target.value);
+                    if (v.success) setForm((f) => ({ ...f, category: v.data }));
+                  }}
+                >
+                  <option value="freelancer">Projeto freelancer</option>
+                  <option value="servicos">Serviço</option>
+                  <option value="empregos">Emprego</option>
+                </select>
+              </label>
+              <label className="field-label">
+                Título
+                <input
+                  className="field"
+                  value={form.title}
+                  maxLength={160}
+                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
+                />
+              </label>
+              <label className="field-label">
+                Descrição e entregáveis
+                <textarea
+                  className="field min-h-28"
+                  value={form.description}
+                  maxLength={4000}
+                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                />
+              </label>
+              <div className="field-grid">
+                <label className="field-label">
+                  Localização
+                  <input
+                    className="field"
+                    value={form.location}
+                    maxLength={120}
+                    onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                  />
+                </label>
+                <label className="field-label">
+                  {form.category === "empregos" ? "Salário mensal (R$)" : "Orçamento (R$)"}
+                  <input
+                    type="number"
+                    min="0"
+                    max="10000000"
+                    className="field"
+                    value={form.budget}
+                    onChange={(e) => setForm((f) => ({ ...f, budget: Number(e.target.value) }))}
+                  />
+                </label>
+              </div>
+              <label className="field-label">
+                Competências, separadas por vírgula
+                <input
+                  className="field"
+                  value={skills}
+                  maxLength={2000}
+                  onChange={(e) => setSkills(e.target.value)}
+                />
+              </label>
+              <Button disabled={busy} onClick={submit}>
+                <Plus />
+                {busy ? "Publicando…" : "Publicar oportunidade"}
+              </Button>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
+      <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
+        <DialogContent>
+          <DialogTitle>{selected?.title}</DialogTitle>
+          <DialogDescription>
+            {selected?.location} · {selected?.budget ? money(selected.budget) : "Valor a combinar"}
+          </DialogDescription>
+          <p className="whitespace-pre-wrap text-sm leading-relaxed">{selected?.description}</p>
+          <div className="skill-tags">
+            {selected?.skills.map((s) => (
+              <span key={s}>{s}</span>
+            ))}
+          </div>
+          {user && selected?.owner_id === user.id ? (
+            <Button
+              variant="outline"
+              onClick={async () => {
+                if (!selected || !window.confirm("Encerrar esta oportunidade?")) return;
+                const { error } = await supabase
+                  .from("opportunities")
+                  .update({ status: "closed" })
+                  .eq("id", selected.id);
+                if (error) toast.error("Não foi possível encerrar.");
+                else {
+                  setSelected(null);
+                  qc.invalidateQueries({ queryKey: ["public-marketplace"] });
+                  toast.success("Oportunidade encerrada.");
+                }
+              }}
+            >
+              <CircleCheck />
+              Encerrar oportunidade
+            </Button>
+          ) : (
+            <p className="form-note">
+              A contratação e as candidaturas serão disponibilizadas em uma próxima etapa. Esta
+              publicação não representa um contrato.
+            </p>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

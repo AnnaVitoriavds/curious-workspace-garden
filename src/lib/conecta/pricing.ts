@@ -1,15 +1,50 @@
-import { z } from 'zod';
-export const pricingSchema = z.object({ hours: z.number().min(0.5).max(10000), rate: z.number().min(0).max(100000), costs: z.number().min(0).max(10000000), margin: z.number().min(0).max(80), tax: z.number().min(0).max(40), commission: z.number().min(0).max(40), discount: z.number().min(0).max(80), installments: z.number().int().min(1).max(24) }).refine(v => v.margin + v.tax + v.commission < 100, { message: 'Margem, impostos e comissão devem somar menos de 100%.' });
+import { z } from "zod";
+export const pricingSchema = z
+  .object({
+    hours: z.number().min(0.5).max(10000),
+    rate: z.number().min(0).max(100000),
+    costs: z.number().min(0).max(10000000),
+    margin: z.number().min(0).max(80),
+    tax: z.number().min(0).max(40),
+    commission: z.number().min(0).max(40),
+    discount: z.number().min(0).max(80),
+    installments: z.number().int().min(1).max(24),
+  })
+  .refine((v) => v.margin + v.tax + v.commission < 100, {
+    message: "Margem, impostos e comissão devem somar menos de 100%.",
+  });
 export type PricingInput = z.infer<typeof pricingSchema>;
-export const initialPricing: PricingInput = { hours: 40, rate: 80, costs: 200, margin: 20, tax: 6, commission: 0, discount: 0, installments: 1 };
+export const initialPricing: PricingInput = {
+  hours: 40,
+  rate: 80,
+  costs: 200,
+  margin: 20,
+  tax: 6,
+  commission: 0,
+  discount: 0,
+  installments: 1,
+};
 const round = (v: number) => Math.round((v + Number.EPSILON) * 100) / 100;
 export function calculatePrice(input: PricingInput) {
- const v = pricingSchema.parse(input); const cost = v.hours * v.rate + v.costs;
- const minimum = cost / (1 - (v.tax + v.commission) / 100);
- const price = cost / (1 - (v.margin + v.tax + v.commission) / 100);
- const total = price * (1 - v.discount / 100);
- const deductions = total * (v.tax + v.commission) / 100;
- const profit = total - deductions - cost;
- return { cost: round(cost), minimum: round(minimum), price: round(price), total: round(total), profit: round(profit), deductions: round(deductions), installment: round(total / v.installments), actualMargin: total ? round(profit / total * 100) : 0, markup: cost ? round((total / cost - 1) * 100) : 0, belowMinimum: total < minimum };
+  const v = pricingSchema.parse(input);
+  const cost = v.hours * v.rate + v.costs;
+  const minimum = cost / (1 - (v.tax + v.commission) / 100);
+  const price = cost / (1 - (v.margin + v.tax + v.commission) / 100);
+  const total = price * (1 - v.discount / 100);
+  const deductions = (total * (v.tax + v.commission)) / 100;
+  const profit = total - deductions - cost;
+  return {
+    cost: round(cost),
+    minimum: round(minimum),
+    price: round(price),
+    total: round(total),
+    profit: round(profit),
+    deductions: round(deductions),
+    installment: round(total / v.installments),
+    actualMargin: total ? round((profit / total) * 100) : 0,
+    markup: cost ? round((total / cost - 1) * 100) : 0,
+    belowMinimum: total < minimum,
+  };
 }
-export const money = (v: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
+export const money = (v: number) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);

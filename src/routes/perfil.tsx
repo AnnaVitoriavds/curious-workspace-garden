@@ -1,15 +1,207 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState, useEffect } from 'react';
-import { UserRound, Save, ShieldCheck } from 'lucide-react';
-import { z } from 'zod';
-import { Button } from '@/components/ui/button';
-import { useSession } from '@/components/conecta/session';
-import { supabase } from '@/integrations/supabase/client';
-import { pageHead } from '@/lib/conecta/meta';
-import { toast } from 'sonner';
-export const Route=createFileRoute('/perfil')({head:()=>pageHead('Meu perfil','Suas competências, sua história e seus objetivos em um perfil profissional com privacidade sob seu controle.'),component:ProfilePage});
-const schema=z.object({name:z.string().trim().min(2).max(100),title:z.string().trim().min(2).max(160),bio:z.string().max(2000),location:z.string().max(120),hourly_rate:z.number().min(0).max(100000)});
-function ProfilePage(){const {user,signIn}=useSession();const qc=useQueryClient();const [form,setForm]=useState({name:'',title:'',bio:'',location:'',hourly_rate:0});const [skills,setSkills]=useState('');const [visible,setVisible]=useState(false);const [available,setAvailable]=useState(true);const [busy,setBusy]=useState(false);const {data:profile,isLoading,error}=useQuery({queryKey:['profile',user?.id],enabled:!!user,queryFn:async()=>{if(!user)return null;const {data,error}=await supabase.from('profiles').select('*').eq('id',user.id).maybeSingle();if(error)throw error;return data;}});useEffect(()=>{if(profile){setForm({name:profile.name,title:profile.title,bio:profile.bio,location:profile.location,hourly_rate:profile.hourly_rate});setSkills(profile.skills.join(', '));setVisible(profile.is_public);setAvailable(profile.available);}},[profile]);
-async function save(){if(!user)return;const parsed=schema.safeParse(form);if(!parsed.success){toast.error('Preencha nome e título e revise os valores.');return;}setBusy(true);const {error}=await supabase.from('profiles').upsert({id:user.id,...parsed.data,skills:skills.split(',').map(s=>s.trim().slice(0,80)).filter(Boolean).slice(0,30),is_public:visible,available});setBusy(false);if(error)toast.error('Não foi possível salvar o perfil.');else{toast.success('Perfil atualizado.');qc.invalidateQueries({queryKey:['profile']});qc.invalidateQueries({queryKey:['public-marketplace']});}}
-return <><div className="page-heading"><div><div className="eyebrow"><UserRound size={14}/> SUA HISTÓRIA TEM VALOR</div><h1>Meu perfil profissional</h1><p>O que você sabe fazer pode ser exatamente o que alguém procura.</p></div></div>{!user?<div className="auth-empty"><span className="tool-icon lavender"><UserRound/></span><h2>Vamos apresentar seu talento?</h2><p>Entre para criar seu perfil e escolher o que compartilhar.</p><Button onClick={signIn}>Criar meu perfil</Button></div>:isLoading?<p>Carregando seu perfil…</p>:error?<p className="text-destructive">Não foi possível carregar seu perfil. Atualize a página para tentar novamente.</p>:<section className="profile-form"><div className="profile-avatar">{form.name.slice(0,1)||<UserRound size={34}/>}</div><div className="field-grid">{[{key:'name' as const,label:'Nome profissional',max:100},{key:'title' as const,label:'Título profissional',max:160},{key:'location' as const,label:'Localização',max:120}].map(f=><label className="field-label" key={f.key}>{f.label}<input className="field" value={form[f.key]} maxLength={f.max} onChange={e=>setForm(v=>({...v,[f.key]:e.target.value}))}/></label>)}<label className="field-label">Valor por hora (R$)<input className="field" type="number" min="0" max="100000" value={form.hourly_rate} onChange={e=>setForm(v=>({...v,hourly_rate:Number(e.target.value)}))}/></label></div><label className="field-label mt-5">Especialidades, separadas por vírgula<input className="field" value={skills} maxLength={2000} onChange={e=>setSkills(e.target.value)} placeholder="Design de interfaces, React, gestão de projetos..."/></label><label className="field-label mt-5">Sobre você<textarea className="field min-h-32" value={form.bio} maxLength={2000} onChange={e=>setForm(v=>({...v,bio:e.target.value}))}/></label><div className="profile-toggles"><label><input type="checkbox" checked={available} onChange={e=>setAvailable(e.target.checked)}/>Disponível para novas oportunidades</label><label><input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)}/>Tornar meu perfil público na comunidade</label></div><div className="privacy-note"><ShieldCheck size={18}/><p>Seu e-mail e suas conversas nunca aparecem no perfil público. Competências informadas não recebem selo de verificação automaticamente.</p></div><Button disabled={busy} onClick={save}><Save/>{busy?'Salvando…':'Salvar meu perfil'}</Button></section>}</>;}
+import { createFileRoute } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { UserRound, Save, ShieldCheck } from "lucide-react";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { useSession } from "@/components/conecta/session";
+import { supabase } from "@/integrations/supabase/client";
+import { pageHead } from "@/lib/conecta/meta";
+import { toast } from "sonner";
+export const Route = createFileRoute("/perfil")({
+  head: () =>
+    pageHead(
+      "Meu perfil",
+      "Suas competências, sua história e seus objetivos em um perfil profissional com privacidade sob seu controle.",
+    ),
+  component: ProfilePage,
+});
+const schema = z.object({
+  name: z.string().trim().min(2).max(100),
+  title: z.string().trim().min(2).max(160),
+  bio: z.string().max(2000),
+  location: z.string().max(120),
+  hourly_rate: z.number().min(0).max(100000),
+});
+function ProfilePage() {
+  const { user, signIn } = useSession();
+  const qc = useQueryClient();
+  const [form, setForm] = useState({ name: "", title: "", bio: "", location: "", hourly_rate: 0 });
+  const [skills, setSkills] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [available, setAvailable] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const {
+    data: profile,
+    isLoading,
+    error,
+  } = useQuery({
+    queryKey: ["profile", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      if (!user) return null;
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("id", user.id)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  useEffect(() => {
+    if (profile) {
+      setForm({
+        name: profile.name,
+        title: profile.title,
+        bio: profile.bio,
+        location: profile.location,
+        hourly_rate: profile.hourly_rate,
+      });
+      setSkills(profile.skills.join(", "));
+      setVisible(profile.is_public);
+      setAvailable(profile.available);
+    } else {
+      setForm({ name: "", title: "", bio: "", location: "", hourly_rate: 0 });
+      setSkills("");
+      setVisible(false);
+      setAvailable(true);
+    }
+  }, [profile, user?.id]);
+  async function save() {
+    if (!user) return;
+    const parsed = schema.safeParse(form);
+    if (!parsed.success) {
+      toast.error("Preencha nome e título e revise os valores.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.from("profiles").upsert({
+      id: user.id,
+      ...parsed.data,
+      skills: skills
+        .split(",")
+        .map((s) => s.trim().slice(0, 80))
+        .filter(Boolean)
+        .slice(0, 30),
+      is_public: visible,
+      available,
+    });
+    setBusy(false);
+    if (error) toast.error("Não foi possível salvar o perfil.");
+    else {
+      toast.success("Perfil atualizado.");
+      qc.invalidateQueries({ queryKey: ["profile"] });
+      qc.invalidateQueries({ queryKey: ["public-marketplace"] });
+    }
+  }
+  return (
+    <>
+      <div className="page-heading">
+        <div>
+          <div className="eyebrow">
+            <UserRound size={14} /> SUA HISTÓRIA TEM VALOR
+          </div>
+          <h1>Meu perfil profissional</h1>
+          <p>O que você sabe fazer pode ser exatamente o que alguém procura.</p>
+        </div>
+      </div>
+      {!user ? (
+        <div className="auth-empty">
+          <span className="tool-icon lavender">
+            <UserRound />
+          </span>
+          <h2>Vamos apresentar seu talento?</h2>
+          <p>Entre para criar seu perfil e escolher o que compartilhar.</p>
+          <Button onClick={signIn}>Criar meu perfil</Button>
+        </div>
+      ) : isLoading ? (
+        <p>Carregando seu perfil…</p>
+      ) : error ? (
+        <p className="text-destructive">
+          Não foi possível carregar seu perfil. Atualize a página para tentar novamente.
+        </p>
+      ) : (
+        <section className="profile-form">
+          <div className="profile-avatar">{form.name.slice(0, 1) || <UserRound size={34} />}</div>
+          <div className="field-grid">
+            {[
+              { key: "name" as const, label: "Nome profissional", max: 100 },
+              { key: "title" as const, label: "Título profissional", max: 160 },
+              { key: "location" as const, label: "Localização", max: 120 },
+            ].map((f) => (
+              <label className="field-label" key={f.key}>
+                {f.label}
+                <input
+                  className="field"
+                  value={form[f.key]}
+                  maxLength={f.max}
+                  onChange={(e) => setForm((v) => ({ ...v, [f.key]: e.target.value }))}
+                />
+              </label>
+            ))}
+            <label className="field-label">
+              Valor por hora (R$)
+              <input
+                className="field"
+                type="number"
+                min="0"
+                max="100000"
+                value={form.hourly_rate}
+                onChange={(e) => setForm((v) => ({ ...v, hourly_rate: Number(e.target.value) }))}
+              />
+            </label>
+          </div>
+          <label className="field-label mt-5">
+            Especialidades, separadas por vírgula
+            <input
+              className="field"
+              value={skills}
+              maxLength={2000}
+              onChange={(e) => setSkills(e.target.value)}
+              placeholder="Design de interfaces, React, gestão de projetos..."
+            />
+          </label>
+          <label className="field-label mt-5">
+            Sobre você
+            <textarea
+              className="field min-h-32"
+              value={form.bio}
+              maxLength={2000}
+              onChange={(e) => setForm((v) => ({ ...v, bio: e.target.value }))}
+            />
+          </label>
+          <div className="profile-toggles">
+            <label>
+              <input
+                type="checkbox"
+                checked={available}
+                onChange={(e) => setAvailable(e.target.checked)}
+              />
+              Disponível para novas oportunidades
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={visible}
+                onChange={(e) => setVisible(e.target.checked)}
+              />
+              Tornar meu perfil público na comunidade
+            </label>
+          </div>
+          <div className="privacy-note">
+            <ShieldCheck size={18} />
+            <p>
+              Seu e-mail e suas conversas nunca aparecem no perfil público. Competências informadas
+              não recebem selo de verificação automaticamente.
+            </p>
+          </div>
+          <Button disabled={busy} onClick={save}>
+            <Save />
+            {busy ? "Salvando…" : "Salvar meu perfil"}
+          </Button>
+        </section>
+      )}
+    </>
+  );
+}

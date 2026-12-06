@@ -85,10 +85,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "CONECTA IA — Seu espaço profissional" },
-      { name: "description", content: "A conexão certa. O valor justo. A oportunidade que transforma." },
+      {
+        name: "description",
+        content: "A conexão certa. O valor justo. A oportunidade que transforma.",
+      },
       { name: "author", content: "CONECTA IA" },
       { property: "og:title", content: "CONECTA IA" },
-      { property: "og:description", content: "Seu ecossistema de oportunidades, conexões e inteligência profissional." },
+      {
+        property: "og:description",
+        content: "Seu ecossistema de oportunidades, conexões e inteligência profissional.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -98,7 +104,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700;750;800&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700;750;800&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -128,7 +137,9 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <SessionProvider>
-        <Shell><Outlet /></Shell>
+        <Shell>
+          <Outlet />
+        </Shell>
         <Toaster richColors position="bottom-right" />
       </SessionProvider>
     </QueryClientProvider>
