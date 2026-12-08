@@ -240,7 +240,7 @@ function ProfilePage() {
               )}
             </div>
             <p className="w-full text-xs text-muted-foreground">
-              JPG, PNG ou WebP até 3 MB. Aparece no seu perfil público, nos matches e nas conversas.
+              JPG, PNG ou WebP até 3 MB. Empresas podem usar o logotipo. Aparece no seu perfil público e para quem tem match, proposta ou conversa com você.
             </p>
           </div>
           <div className="field-grid">

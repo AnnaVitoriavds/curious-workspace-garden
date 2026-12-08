@@ -237,7 +237,22 @@ export function Shell({ children }: { children: ReactNode }) {
             </Button>
           </div>
         </header>
-        <main className="page-content">{children}</main>
+        <main className="page-content">
+          {user && own && !own.avatar_path && path !== "/perfil" && (
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
+              <p className="min-w-0 text-sm">
+                <strong>Adicione sua foto de perfil.</strong> Profissionais, contratantes e empresas
+                com foto transmitem mais confiança nos matches, propostas e conversas.
+              </p>
+              <Button asChild size="sm">
+                <Link to="/perfil">
+                  <UserRound /> Adicionar foto
+                </Link>
+              </Button>
+            </div>
+          )}
+          {children}
+        </main>
         <footer className="app-footer">
           <span>© 2026 CONECTA IA</span>
           <span>A conexão certa. O valor justo.</span>

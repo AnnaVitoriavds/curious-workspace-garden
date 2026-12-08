@@ -888,6 +888,7 @@ export type Database = {
         Args: { _incident: string; _text: string }
         Returns: undefined
       }
+      can_see_avatar: { Args: { _path: string }; Returns: boolean }
       close_connection: { Args: { _match: string }; Returns: undefined }
       connect_professional: {
         Args: {
