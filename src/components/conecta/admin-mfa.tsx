@@ -11,19 +11,20 @@ type Step =
   | { kind: "enroll"; factorId: string; qr: string; secret: string }
   | { kind: "error"; message: string };
 
-/** Staff must confirm a second factor (authenticator app) before any admin data loads. */
+/** Two-step verification is optional: only staff who turned it on must confirm the code. */
 export function AdminMfaGate({ children }: { children: ReactNode }) {
   const [step, setStep] = useState<Step>({ kind: "checking" });
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [canEnroll, setCanEnroll] = useState(false);
 
   async function check() {
     setStep({ kind: "checking" });
     const aal = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (aal.error)
       return setStep({ kind: "error", message: "Não foi possível verificar sua sessão." });
-    if (aal.data.currentLevel === "aal2") return setStep({ kind: "ready" });
+    if (aal.data.currentLevel === "aal2") { setCanEnroll(false); return setStep({ kind: "ready" }); }
     const factors = await supabase.auth.mfa.listFactors();
     if (factors.error)
       return setStep({
@@ -32,8 +33,15 @@ export function AdminMfaGate({ children }: { children: ReactNode }) {
       });
     const verified = factors.data.totp[0];
     if (verified) return setStep({ kind: "verify", factorId: verified.id });
+    setCanEnroll(true);
+    setStep({ kind: "ready" });
+  }
+
+  async function startEnroll() {
+    setStep({ kind: "checking" });
+    const factors = await supabase.auth.mfa.listFactors();
     // Remove abandoned setups before starting a new one.
-    for (const f of factors.data.all)
+    for (const f of factors.data?.all ?? [])
       if (f.factor_type === "totp" && f.status === "unverified")
         await supabase.auth.mfa.unenroll({ factorId: f.id });
     const enroll = await supabase.auth.mfa.enroll({
@@ -73,7 +81,23 @@ export function AdminMfaGate({ children }: { children: ReactNode }) {
     await check();
   }
 
-  if (step.kind === "ready") return <>{children}</>;
+  if (step.kind === "ready")
+    return (
+      <>
+        {children}
+        {canEnroll && (
+          <Button
+            variant="outline"
+            size="sm"
+            className="fixed bottom-4 right-4 z-50"
+            onClick={() => void startEnroll()}
+          >
+            <ShieldCheck /> Ativar verificação em duas etapas (opcional)
+          </Button>
+        )}
+      </>
+    );
+  const optional = step.kind === "enroll";
   return (
     <div className="admin-gate dark">
       <div className="admin-gate-card">
@@ -99,7 +123,7 @@ export function AdminMfaGate({ children }: { children: ReactNode }) {
             {step.kind === "enroll" ? (
               <>
                 <p>
-                  O painel administrativo exige um segundo fator. Abra um aplicativo autenticador
+                  Opcional: mais segurança para sua conta. Abra um aplicativo autenticador
                   (Google Authenticator, Microsoft Authenticator ou 1Password) e leia o código
                   abaixo.
                 </p>
@@ -136,6 +160,11 @@ export function AdminMfaGate({ children }: { children: ReactNode }) {
               </Button>
             </form>
             {error && <p className="admin-error">{error}</p>}
+            {optional && (
+              <Button variant="ghost" onClick={() => setStep({ kind: "ready" })}>
+                Agora não
+              </Button>
+            )}
           </>
         )}
       </div>
