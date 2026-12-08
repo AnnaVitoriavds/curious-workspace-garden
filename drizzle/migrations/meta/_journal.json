@@ -78,6 +78,27 @@
       "when": 1796734093754,
       "tag": "0010_portfolio_and_academy",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796734944178,
+      "tag": "0011_terms_and_detailed_projects",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796735361671,
+      "tag": "0012_project_brief_messages_pt",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796735455412,
+      "tag": "0013_pending_terms_reads_current_objective",
+      "breakpoints": true
     }
   ]
 }

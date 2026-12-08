@@ -21,7 +21,7 @@ export const publicData = createServerFn({ method: "GET" }).handler(async () => 
   const [opportunities, profiles] = await Promise.all([
     client
       .from("opportunities")
-      .select("id,title,description,category,service_category,skills,location,budget,created_at,owner_id")
+      .select("id,title,description,category,service_category,skills,location,budget,budget_mode,budget_min,budget_max,details,created_at,owner_id")
       .eq("status", "published")
       .order("created_at", { ascending: false })
       .limit(100),

@@ -32,6 +32,8 @@ import { useConnections, connectionKey } from "@/components/conecta/use-connecti
 import { MatchCelebration } from "@/components/conecta/match-celebration";
 import { PersonAvatar } from "@/components/conecta/person-avatar";
 import { ProposalForm } from "@/components/conecta/proposal-form";
+import { ProjectDetails } from "@/components/conecta/project-details";
+import { budgetLabel } from "@/lib/conecta/project-brief";
 import { serviceCategories, serviceCategoryLabel, type ServiceCategory } from "@/lib/conecta/proposals";
 const category = z.enum(["freelancer", "servicos", "empregos"]);
 const formSchema = z.object({
@@ -338,7 +340,7 @@ function Marketplace() {
                   <MapPin size={14} />
                   {o.location}
                 </span>
-                <strong>{o.budget ? money(o.budget) : "A combinar"}</strong>
+                <strong>{budgetLabel(o, money)}</strong>
               </div>
               <Button variant="outline" className="w-full" onClick={() => setSelected(o)}>
                 Ver oportunidade <ArrowUpRight />
@@ -372,80 +374,74 @@ function Marketplace() {
                   <option value="empregos">Emprego</option>
                 </select>
               </label>
-              {form.category !== "empregos" && (
+              {form.category !== "empregos" ? (
+                <div className="flex flex-col gap-3">
+                  <p className="text-sm text-muted-foreground">
+                    Projetos de freelancer e serviços são publicados em 6 etapas, com objetivo,
+                    requisitos, entregáveis, orçamento, prazo e anexos. Isso garante propostas melhores.
+                    A Conecta Briefing IA pode montar tudo com você.
+                  </p>
+                  <Button asChild>
+                    <Link to="/publicar-projeto" search={{ tipo: form.category }} onClick={() => setPublish(false)}>
+                      <Plus /> Começar o cadastro do projeto
+                    </Link>
+                  </Button>
+                </div>
+              ) : (
+                <>
                 <label className="field-label">
-                  Categoria de serviço
-                  <select
-                    className="field"
-                    value={form.service_category ?? ""}
-                    onChange={(e) =>
-                      setForm((f) => ({
-                        ...f,
-                        service_category:
-                          serviceCategories.find((c) => c.key === e.target.value)?.key ?? null,
-                      }))
-                    }
-                  >
-                    <option value="">Sem categoria</option>
-                    {serviceCategories.map((c) => (
-                      <option key={c.key} value={c.key}>
-                        {c.label}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <label className="field-label">
-                Título
-                <input
-                  className="field"
-                  value={form.title}
-                  maxLength={160}
-                  onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                />
-              </label>
-              <label className="field-label">
-                Descrição e entregáveis
-                <textarea
-                  className="field min-h-28"
-                  value={form.description}
-                  maxLength={4000}
-                  onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                />
-              </label>
-              <div className="field-grid">
-                <label className="field-label">
-                  Localização
-                  <RegionSelect
-                    value={form.location}
-                    onChange={(v) => setForm((f) => ({ ...f, location: v }))}
-                  />
-                </label>
-                <label className="field-label">
-                  {form.category === "empregos" ? "Salário mensal (R$)" : "Orçamento (R$)"}
+                  Título
                   <input
-                    type="number"
-                    min="0"
-                    max="10000000"
                     className="field"
-                    value={form.budget}
-                    onChange={(e) => setForm((f) => ({ ...f, budget: Number(e.target.value) }))}
+                    value={form.title}
+                    maxLength={160}
+                    onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
                   />
                 </label>
-              </div>
-              <label className="field-label">
-                Competências, separadas por vírgula
-                <input
-                  className="field"
-                  value={skills}
-                  maxLength={2000}
-                  onChange={(e) => setSkills(e.target.value)}
-                />
-              </label>
-              <Button disabled={busy} onClick={submit}>
-                <Plus />
-                {busy ? "Publicando…" : "Publicar oportunidade"}
-              </Button>
+                <label className="field-label">
+                  Descrição e entregáveis
+                  <textarea
+                    className="field min-h-28"
+                    value={form.description}
+                    maxLength={4000}
+                    onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
+                  />
+                </label>
+                <div className="field-grid">
+                  <label className="field-label">
+                    Localização
+                    <RegionSelect
+                      value={form.location}
+                      onChange={(v) => setForm((f) => ({ ...f, location: v }))}
+                    />
+                  </label>
+                  <label className="field-label">
+                    {form.category === "empregos" ? "Salário mensal (R$)" : "Orçamento (R$)"}
+                    <input
+                      type="number"
+                      min="0"
+                      max="10000000"
+                      className="field"
+                      value={form.budget}
+                      onChange={(e) => setForm((f) => ({ ...f, budget: Number(e.target.value) }))}
+                    />
+                  </label>
+                </div>
+                <label className="field-label">
+                  Competências, separadas por vírgula
+                  <input
+                    className="field"
+                    value={skills}
+                    maxLength={2000}
+                    onChange={(e) => setSkills(e.target.value)}
+                  />
+                </label>
+                <Button disabled={busy} onClick={submit}>
+                  <Plus />
+                  {busy ? "Publicando…" : "Publicar oportunidade"}
+                </Button>
+                </>
+              )}
             </>
           )}
         </DialogContent>
@@ -460,9 +456,10 @@ function Marketplace() {
         <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogTitle>{selected?.title}</DialogTitle>
           <DialogDescription>
-            {selected?.location} · {selected?.budget ? money(selected.budget) : "Valor a combinar"}
+            {selected?.location} · {selected ? budgetLabel(selected, money) : ""}
           </DialogDescription>
           <p className="whitespace-pre-wrap text-sm leading-relaxed">{selected?.description}</p>
+          {selected && selected.category !== "empregos" && <ProjectDetails details={selected.details} />}
           <div className="skill-tags">
             {selected?.skills.map((s) => (
               <span key={s}>{s}</span>

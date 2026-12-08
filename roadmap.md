@@ -52,3 +52,14 @@
 - [x] Academy no perfil: cursos e certificados informados pela pessoa.
 - [x] Cidades do DF e Entorno no perfil, nas oportunidades e no Match (filtro por região e serviço).
 - [ ] Cursos próprios com certificado emitido pela plataforma (Academy completa).
+
+## Ecossistema de contratação (briefing 14)
+- [x] Etapa 1: termos de aceite por perfil com versões, histórico, novo aceite e edição na Central de comando.
+- [x] Etapa 1: cadastro de projetos em 6 etapas com anexos, revisão inteligente e Conecta Briefing IA.
+- [x] Faixas de taxa mantidas em 5% a 30% (decisão da dona).
+- [ ] Etapa 2: Conecta SmartFee configurável na Central, negociação no chat e contratos com aceite e valores congelados.
+- [ ] Etapa 3: Conecta Pay Protegido, carteira e conciliação: espera conectar o Mercado Pago e confirmar suporte a retenção e liberação condicionada.
+- [ ] Etapa 4: Central de Evidências, dupla confirmação, Conecta Verify IA, pagamentos por etapas.
+- [ ] Etapa 5: disputas e mediação, dashboard financeiro, notificações por e-mail e push.
+- [ ] Regras comerciais de contratação de emprego configuráveis pela Super Administradora.
+- [ ] Revisão jurídica dos textos dos termos (texto inicial escrito a partir do briefing).

@@ -51,3 +51,7 @@ use the editor.
 - Locations use the fixed DF + Entorno city list in src/lib/conecta/regions.ts (RegionSelect) so region filters match exactly; "Remoto" matches every city.
 - Portfolio and Academy items live in portfolio_items (owner writes, public-profile reads) with the suspension trigger and the external-contact detector.
 - Publishing jobs/opportunities is shown only to hirers (UI rule by onboarding intent, not a permission); providers and job seekers publish portfolio items instead.
+- Terms of use live in terms_documents (one published version per audience provide/hire/job) and terms_acceptances; acceptance only through accept_terms, the gate asks via pending_terms, and admins edit/publish through admin_* terms RPCs so every change is audited.
+- Freelancer/service projects are published through the /publicar-projeto wizard; the structured brief goes in opportunities.details plus budget_mode/min/max, validated by src/lib/conecta/project-brief.ts and enforced by the require_project_brief trigger.
+- Project attachments go in the private project-files bucket under the owner's folder; signed-in users read only files referenced by a published project.
+- AI helpers that return structured data use runStructured in src/lib/conecta/ai.server.ts (reserves the daily quota, logs usage, never retries); AI only suggests, the hirer approves the final project.

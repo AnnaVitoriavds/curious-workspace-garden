@@ -20,11 +20,14 @@ import { Route as OportunidadesRouteImport } from './routes/oportunidades'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PriceRouteImport } from './routes/price'
 import { Route as PropostasRouteImport } from './routes/propostas'
+import { Route as PublicarProjetoRouteImport } from './routes/publicar-projeto'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAuditoriaRouteImport } from './routes/admin.auditoria'
 import { Route as AdminEquipeRouteImport } from './routes/admin.equipe'
 import { Route as AdminModeracaoRouteImport } from './routes/admin.moderacao'
+import { Route as AdminTermosRouteImport } from './routes/admin.termos'
 import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
 
 const IndexRoute = IndexRouteImport.update({
@@ -82,9 +85,19 @@ const PropostasRoute = PropostasRouteImport.update({
   path: '/propostas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PublicarProjetoRoute = PublicarProjetoRouteImport.update({
+  id: '/publicar-projeto',
+  path: '/publicar-projeto',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
   id: '/redefinir-senha',
   path: '/redefinir-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -107,6 +120,11 @@ const AdminModeracaoRoute = AdminModeracaoRouteImport.update({
   path: '/moderacao',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminTermosRoute = AdminTermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
   id: '/usuarios',
   path: '/usuarios',
@@ -125,10 +143,13 @@ export interface FileRoutesByFullPath {
   '/perfil': typeof PerfilRoute
   '/price': typeof PriceRoute
   '/propostas': typeof PropostasRoute
+  '/publicar-projeto': typeof PublicarProjetoRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/termos': typeof TermosRoute
   '/admin/auditoria': typeof AdminAuditoriaRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/termos': typeof AdminTermosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/': typeof AdminIndexRoute
 }
@@ -143,10 +164,13 @@ export interface FileRoutesByTo {
   '/perfil': typeof PerfilRoute
   '/price': typeof PriceRoute
   '/propostas': typeof PropostasRoute
+  '/publicar-projeto': typeof PublicarProjetoRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/termos': typeof TermosRoute
   '/admin/auditoria': typeof AdminAuditoriaRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/termos': typeof AdminTermosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin': typeof AdminIndexRoute
 }
@@ -163,10 +187,13 @@ export interface FileRoutesById {
   '/perfil': typeof PerfilRoute
   '/price': typeof PriceRoute
   '/propostas': typeof PropostasRoute
+  '/publicar-projeto': typeof PublicarProjetoRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/termos': typeof TermosRoute
   '/admin/auditoria': typeof AdminAuditoriaRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/termos': typeof AdminTermosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/': typeof AdminIndexRoute
 }
@@ -184,10 +211,13 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/price'
     | '/propostas'
+    | '/publicar-projeto'
     | '/redefinir-senha'
+    | '/termos'
     | '/admin/auditoria'
     | '/admin/equipe'
     | '/admin/moderacao'
+    | '/admin/termos'
     | '/admin/usuarios'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -202,10 +232,13 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/price'
     | '/propostas'
+    | '/publicar-projeto'
     | '/redefinir-senha'
+    | '/termos'
     | '/admin/auditoria'
     | '/admin/equipe'
     | '/admin/moderacao'
+    | '/admin/termos'
     | '/admin/usuarios'
     | '/admin'
   id:
@@ -221,10 +254,13 @@ export interface FileRouteTypes {
     | '/perfil'
     | '/price'
     | '/propostas'
+    | '/publicar-projeto'
     | '/redefinir-senha'
+    | '/termos'
     | '/admin/auditoria'
     | '/admin/equipe'
     | '/admin/moderacao'
+    | '/admin/termos'
     | '/admin/usuarios'
     | '/admin/'
   fileRoutesById: FileRoutesById
@@ -241,7 +277,9 @@ export interface RootRouteChildren {
   PerfilRoute: typeof PerfilRoute
   PriceRoute: typeof PriceRoute
   PropostasRoute: typeof PropostasRoute
+  PublicarProjetoRoute: typeof PublicarProjetoRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
+  TermosRoute: typeof TermosRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -323,11 +361,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PropostasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/publicar-projeto': {
+      id: '/publicar-projeto'
+      path: '/publicar-projeto'
+      fullPath: '/publicar-projeto'
+      preLoaderRoute: typeof PublicarProjetoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/redefinir-senha': {
       id: '/redefinir-senha'
       path: '/redefinir-senha'
       fullPath: '/redefinir-senha'
       preLoaderRoute: typeof RedefinirSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -358,6 +410,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminModeracaoRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/termos': {
+      id: '/admin/termos'
+      path: '/termos'
+      fullPath: '/admin/termos'
+      preLoaderRoute: typeof AdminTermosRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/usuarios': {
       id: '/admin/usuarios'
       path: '/usuarios'
@@ -372,6 +431,7 @@ interface AdminRouteChildren {
   AdminAuditoriaRoute: typeof AdminAuditoriaRoute
   AdminEquipeRoute: typeof AdminEquipeRoute
   AdminModeracaoRoute: typeof AdminModeracaoRoute
+  AdminTermosRoute: typeof AdminTermosRoute
   AdminUsuariosRoute: typeof AdminUsuariosRoute
   AdminIndexRoute: typeof AdminIndexRoute
 }
@@ -380,6 +440,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAuditoriaRoute: AdminAuditoriaRoute,
   AdminEquipeRoute: AdminEquipeRoute,
   AdminModeracaoRoute: AdminModeracaoRoute,
+  AdminTermosRoute: AdminTermosRoute,
   AdminUsuariosRoute: AdminUsuariosRoute,
   AdminIndexRoute: AdminIndexRoute,
 }
@@ -398,7 +459,9 @@ const rootRouteChildren: RootRouteChildren = {
   PerfilRoute: PerfilRoute,
   PriceRoute: PriceRoute,
   PropostasRoute: PropostasRoute,
+  PublicarProjetoRoute: PublicarProjetoRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
+  TermosRoute: TermosRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

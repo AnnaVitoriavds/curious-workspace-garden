@@ -10,6 +10,7 @@ import { BrandMark } from "./brand-mark";
 import { ServiceIntentPicker } from "./service-intent-picker";
 import { serviceIntent, pendingIntentKey, type ServiceIntent } from "@/lib/conecta/service-intent";
 import { enforceRememberChoice } from "@/lib/conecta/remember";
+import { TermsGate } from "./terms-gate";
 const SessionContext = createContext<{ user: User | null; loading: boolean; signIn: () => void }>({
   user: null,
   loading: true,
@@ -63,6 +64,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       // Display-only mirror so conversation partners see "prestador" or "contratante".
       await supabase.from("profiles").update({ service_intent: value }).eq("id", data.user.id);
       void queryClient.invalidateQueries({ queryKey: ["profile"] });
+      void queryClient.invalidateQueries({ queryKey: ["pending-terms"] });
       sessionStorage.removeItem(pendingIntentKey);
       setOpen(false);
     } catch {
@@ -120,6 +122,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           </p>
         </DialogContent>
       </Dialog>
+      {!loading && user && serviceIntent(user.user_metadata["service_intent"]) && <TermsGate user={user} />}
     </SessionContext.Provider>
   );
 }

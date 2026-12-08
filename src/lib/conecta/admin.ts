@@ -31,7 +31,7 @@ export function staffRole(value: unknown): StaffRole | null {
     : null;
 }
 
-export type AdminSection = "overview" | "users" | "moderation" | "audit" | "team";
+export type AdminSection = "overview" | "users" | "moderation" | "audit" | "team" | "terms";
 
 // Mirrors the allow-lists passed to require_staff in each admin database function.
 const sectionRoles: Record<AdminSection, readonly StaffRole[]> = {
@@ -40,6 +40,7 @@ const sectionRoles: Record<AdminSection, readonly StaffRole[]> = {
   moderation: ["admin", "moderador"],
   audit: ["admin"],
   team: ["admin"],
+  terms: ["admin"],
 };
 
 export function canOpen(role: StaffRole | null, section: AdminSection): boolean {

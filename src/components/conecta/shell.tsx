@@ -256,6 +256,9 @@ export function Shell({ children }: { children: ReactNode }) {
         <footer className="app-footer">
           <span>© 2026 CONECTA IA</span>
           <span>A conexão certa. O valor justo.</span>
+          <Link to="/termos" className="underline-offset-4 hover:underline">
+            Termos de uso
+          </Link>
           <span className="flex items-center gap-2">
             <span className="status-dot" /> Conexões que transformam
           </span>

@@ -499,9 +499,13 @@ export type Database = {
       opportunities: {
         Row: {
           budget: number
+          budget_max: number | null
+          budget_min: number | null
+          budget_mode: string | null
           category: string
           created_at: string
           description: string
+          details: NonNullable<Json>
           id: string
           location: string
           owner_id: string
@@ -513,9 +517,13 @@ export type Database = {
         ComputedFields: never
         Insert: {
           budget?: number
+          budget_max?: number | null
+          budget_min?: number | null
+          budget_mode?: string | null
           category: string
           created_at?: string
           description: string
+          details?: NonNullable<Json>
           id?: string
           location?: string
           owner_id: string
@@ -526,9 +534,13 @@ export type Database = {
         }
         Update: {
           budget?: number
+          budget_max?: number | null
+          budget_min?: number | null
+          budget_mode?: string | null
           category?: string
           created_at?: string
           description?: string
+          details?: NonNullable<Json>
           id?: string
           location?: string
           owner_id?: string
@@ -820,6 +832,88 @@ export type Database = {
           },
         ]
       }
+      terms_acceptances: {
+        Row: {
+          accepted_at: string
+          audience: string
+          document_id: string
+          id: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string
+          audience: string
+          document_id: string
+          id?: string
+          user_id: string
+          version: number
+        }
+        Update: {
+          accepted_at?: string
+          audience?: string
+          document_id?: string
+          id?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "terms_acceptances_document_id_fkey"
+            columns: ["document_id"]
+            isOneToOne: false
+            referencedRelation: "terms_documents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      terms_documents: {
+        Row: {
+          audience: string
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          published_at: string | null
+          requires_reacceptance: boolean
+          status: string
+          summary: string
+          title: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          body: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          published_at?: string | null
+          requires_reacceptance?: boolean
+          status?: string
+          summary?: string
+          title: string
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          audience?: string
+          body?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          published_at?: string | null
+          requires_reacceptance?: boolean
+          status?: string
+          summary?: string
+          title?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
@@ -844,6 +938,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_terms: { Args: { _document_id: string }; Returns: string }
       admin_audit_log: {
         Args: { _limit?: number }
         Returns: {
@@ -883,6 +978,29 @@ export type Database = {
           user_id: string
         }[]
       }
+      admin_list_terms: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          audience: string
+          body: string
+          created_at: string
+          created_by: string | null
+          id: string
+          published_at: string | null
+          requires_reacceptance: boolean
+          status: string
+          summary: string
+          title: string
+          updated_at: string
+          version: number
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "terms_documents"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       admin_list_users: {
         Args: {
           _intent?: string
@@ -910,9 +1028,21 @@ export type Database = {
       admin_log_access: { Args: Record<PropertyKey, never>; Returns: undefined }
       admin_log_password_reset: { Args: { _user: string }; Returns: undefined }
       admin_overview: { Args: { _days?: number }; Returns: Json }
+      admin_publish_terms: { Args: { _id: string }; Returns: undefined }
       admin_review_incident: {
         Args: { _decision: string; _incident: string; _note?: string }
         Returns: undefined
+      }
+      admin_save_terms: {
+        Args: {
+          _audience: string
+          _body: string
+          _id: string
+          _requires_reacceptance: boolean
+          _summary: string
+          _title: string
+        }
+        Returns: string
       }
       admin_set_account_status: {
         Args: { _reason?: string; _status: string; _user: string }
@@ -948,6 +1078,19 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      pending_terms: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          audience: string
+          body: string
+          id: string
+          previously_accepted: number
+          published_at: string
+          summary: string
+          title: string
+          version: number
+        }[]
       }
       require_staff: { Args: { _allowed: string[] }; Returns: string }
       reserve_ai_request: { Args: { _tool: string }; Returns: string }
