@@ -36,6 +36,13 @@
       "when": 1796571651310,
       "tag": "0004_profile_photos_and_public_intent",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796728394279,
+      "tag": "0005_freelancer_proposals",
+      "breakpoints": true
     }
   ]
 }

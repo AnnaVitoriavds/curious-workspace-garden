@@ -40,3 +40,5 @@ use the editor.
 - Store service onboarding intent in user-editable auth metadata, never as a permission role; the shared picker and session provider preserve the choice through OAuth without restricting marketplace access.
 - Store profile photos in the private avatars bucket under the owner's folder and show them through signed URLs via PersonAvatar; the workspace blocks public buckets and only public profiles' photos are readable.
 - Mirror the onboarding intent to profiles.service_intent for display only; it never grants permissions.
+- Create and answer freelancer proposals only through the submit_proposal and respond_proposal RPCs; proposals are readable by their two parties, and accepting never creates a contract or charge.
+- Show hirer fees from proposalBreakdown in src/lib/conecta/proposals.ts; providers always see the full agreed amount.

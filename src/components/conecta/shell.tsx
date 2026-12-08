@@ -20,6 +20,7 @@ import {
   LogOut,
   Compass,
   MessageCircle,
+  FileSignature,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -31,6 +32,7 @@ import { useConnectionUpdates } from "./use-connections";
 const nav = [
   { to: "/" as const, label: "Visão geral", icon: LayoutDashboard },
   { to: "/oportunidades" as const, label: "Oportunidades", icon: BriefcaseBusiness },
+  { to: "/propostas" as const, label: "Propostas", icon: FileSignature },
   { to: "/match" as const, label: "Conecta Match", icon: HeartHandshake },
   { to: "/conexoes" as const, label: "Minhas conexões", icon: Users },
   { to: "/conversas" as const, label: "Conversas", icon: MessageCircle },
@@ -91,7 +93,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </div>
         <nav>
           <p className="nav-caption">PRINCIPAL</p>
-          {nav.slice(0, 5).map((n) => (
+          {nav.slice(0, 6).map((n) => (
             <Button
               asChild
               variant="ghost"
@@ -106,7 +108,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </Button>
           ))}
           <p className="nav-caption mt-7">SEU POTENCIAL, AMPLIADO</p>
-          {nav.slice(5).map((n) => (
+          {nav.slice(6).map((n) => (
             <Button
               asChild
               variant="ghost"

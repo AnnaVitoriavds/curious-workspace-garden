@@ -14,6 +14,7 @@ import {
   CircleCheck,
   Heart,
   Star,
+  Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -27,6 +28,8 @@ import { performConnection } from "@/lib/conecta/connections.functions";
 import { useConnections, connectionKey } from "@/components/conecta/use-connections";
 import { MatchCelebration } from "@/components/conecta/match-celebration";
 import { PersonAvatar } from "@/components/conecta/person-avatar";
+import { ProposalForm } from "@/components/conecta/proposal-form";
+import { serviceCategories, serviceCategoryLabel, type ServiceCategory } from "@/lib/conecta/proposals";
 const category = z.enum(["freelancer", "servicos", "empregos"]);
 const formSchema = z.object({
   title: z.string().trim().min(3).max(160),
@@ -34,6 +37,9 @@ const formSchema = z.object({
   location: z.string().trim().min(2).max(120),
   budget: z.number().min(0).max(10000000),
   category,
+  service_category: z
+    .enum(serviceCategories.map((c) => c.key) as [ServiceCategory, ...ServiceCategory[]])
+    .nullable(),
 });
 export const Route = createFileRoute("/oportunidades")({
   head: () =>
@@ -45,6 +51,7 @@ export const Route = createFileRoute("/oportunidades")({
     q: z.string().optional(),
     publicar: z.coerce.boolean().optional(),
     categoria: category.optional(),
+    area: z.string().optional(),
   }),
   loader: ({ context }) => context.queryClient.ensureQueryData(publicOptions),
   component: Marketplace,
@@ -68,6 +75,8 @@ function Marketplace() {
     search.categoria ?? "freelancer",
   );
   const [q, setQ] = useState(search.q ?? "");
+  const [area, setArea] = useState<string>(search.area ?? "");
+  const [proposing, setProposing] = useState(false);
   const [publish, setPublish] = useState(search.publicar ?? false);
   const [selected, setSelected] = useState<(typeof data.opportunities)[number] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -77,11 +86,13 @@ function Marketplace() {
     location: "Remoto",
     budget: 0,
     category: mode,
+    service_category: null as ServiceCategory | null,
   });
   const [skills, setSkills] = useState("");
   const filtered = data.opportunities.filter(
     (o) =>
       o.category === mode &&
+      (mode === "empregos" || !area || o.service_category === area) &&
       `${o.title} ${o.description} ${o.skills.join(" ")}`
         .toLocaleLowerCase()
         .includes(q.toLocaleLowerCase()),
@@ -130,7 +141,10 @@ function Marketplace() {
       signIn();
       return;
     }
-    const p = formSchema.safeParse(form);
+    const p = formSchema.safeParse({
+      ...form,
+      service_category: form.category === "empregos" ? null : form.service_category,
+    });
     if (!p.success) {
       toast.error(
         "Informe título, descrição com ao menos 10 caracteres, localização e orçamento válido.",
@@ -154,7 +168,14 @@ function Marketplace() {
     }
     setPublish(false);
     setMode(form.category);
-    setForm({ title: "", description: "", location: "Remoto", budget: 0, category: form.category });
+    setForm({
+      title: "",
+      description: "",
+      location: "Remoto",
+      budget: 0,
+      category: form.category,
+      service_category: null,
+    });
     qc.invalidateQueries({ queryKey: ["public-marketplace"] });
     toast.success("Sua oportunidade foi publicada.");
   }
@@ -204,6 +225,21 @@ function Marketplace() {
             aria-label="Filtrar oportunidades"
           />
         </div>
+        {mode !== "empregos" && (
+          <select
+            className="field max-w-64"
+            value={area}
+            onChange={(e) => setArea(e.target.value)}
+            aria-label="Categoria de serviço"
+          >
+            <option value="">Todas as categorias</option>
+            {serviceCategories.map((c) => (
+              <option key={c.key} value={c.key}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
       <div className="section-heading">
         <h2>
@@ -265,6 +301,11 @@ function Marketplace() {
                 {o.description.slice(0, 140)}
                 {o.description.length > 140 ? "…" : ""}
               </p>
+              {serviceCategoryLabel(o.service_category) && (
+                <span className="text-xs font-medium text-primary">
+                  {serviceCategoryLabel(o.service_category)}
+                </span>
+              )}
               <div className="skill-tags">
                 {o.skills.slice(0, 4).map((s) => (
                   <span key={s}>{s}</span>
@@ -309,6 +350,29 @@ function Marketplace() {
                   <option value="empregos">Emprego</option>
                 </select>
               </label>
+              {form.category !== "empregos" && (
+                <label className="field-label">
+                  Categoria de serviço
+                  <select
+                    className="field"
+                    value={form.service_category ?? ""}
+                    onChange={(e) =>
+                      setForm((f) => ({
+                        ...f,
+                        service_category:
+                          serviceCategories.find((c) => c.key === e.target.value)?.key ?? null,
+                      }))
+                    }
+                  >
+                    <option value="">Sem categoria</option>
+                    {serviceCategories.map((c) => (
+                      <option key={c.key} value={c.key}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <label className="field-label">
                 Título
                 <input
@@ -366,8 +430,14 @@ function Marketplace() {
           )}
         </DialogContent>
       </Dialog>
-      <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
-        <DialogContent>
+      <Dialog
+        open={!!selected}
+        onOpenChange={() => {
+          setSelected(null);
+          setProposing(false);
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogTitle>{selected?.title}</DialogTitle>
           <DialogDescription>
             {selected?.location} · {selected?.budget ? money(selected.budget) : "Valor a combinar"}
@@ -410,8 +480,28 @@ function Marketplace() {
               <CircleCheck />
               Encerrar oportunidade
             </Button>
+          ) : selected && proposing ? (
+            <ProposalForm
+              opportunityId={selected.id}
+              suggestedAmount={selected.budget}
+              onCancel={() => setProposing(false)}
+              onSent={() => {
+                setProposing(false);
+                setSelected(null);
+              }}
+            />
           ) : (
             <div>
+              {selected?.category !== "empregos" && (
+                <Button
+                  className="w-full mt-3"
+                  variant="secondary"
+                  onClick={() => (user ? setProposing(true) : signIn())}
+                >
+                  <Send />
+                  Enviar proposta gratuita
+                </Button>
+              )}
               <div className="flex gap-2 mt-3">
                 <Button
                   className="flex-1"

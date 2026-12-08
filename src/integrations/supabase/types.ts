@@ -300,6 +300,7 @@ export type Database = {
           id: string
           location: string
           owner_id: string
+          service_category: string | null
           skills: string[]
           status: string
           title: string
@@ -313,6 +314,7 @@ export type Database = {
           id?: string
           location?: string
           owner_id: string
+          service_category?: string | null
           skills?: string[]
           status?: string
           title: string
@@ -325,6 +327,7 @@ export type Database = {
           id?: string
           location?: string
           owner_id?: string
+          service_category?: string | null
           skills?: string[]
           status?: string
           title?: string
@@ -486,6 +489,60 @@ export type Database = {
         }
         Relationships: []
       }
+      proposals: {
+        Row: {
+          amount: number
+          created_at: string
+          deliverables: string
+          delivery_days: number
+          hirer_id: string
+          id: string
+          message: string
+          opportunity_id: string
+          provider_id: string
+          scope: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          deliverables: string
+          delivery_days: number
+          hirer_id: string
+          id?: string
+          message?: string
+          opportunity_id: string
+          provider_id: string
+          scope: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          deliverables?: string
+          delivery_days?: number
+          hirer_id?: string
+          id?: string
+          message?: string
+          opportunity_id?: string
+          provider_id?: string
+          scope?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposals_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       super_match_usage: {
         Row: {
           action_id: string
@@ -558,6 +615,10 @@ export type Database = {
         Returns: boolean
       }
       reserve_ai_request: { Args: { _tool: string }; Returns: string }
+      respond_proposal: {
+        Args: { _action: string; _proposal: string }
+        Returns: string
+      }
       send_connection_message: {
         Args: { _client_key: string; _content: string; _match: string }
         Returns: string
@@ -565,6 +626,17 @@ export type Database = {
       set_connection_state: {
         Args: { _archived?: boolean; _match: string; _read_seq?: number }
         Returns: undefined
+      }
+      submit_proposal: {
+        Args: {
+          _amount: number
+          _days: number
+          _deliverables: string
+          _message?: string
+          _opportunity: string
+          _scope: string
+        }
+        Returns: string
       }
       undo_connection_pass: { Args: { _action_id: string }; Returns: undefined }
       update_match_settings: { Args: { _limit: number }; Returns: undefined }

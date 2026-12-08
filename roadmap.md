@@ -30,3 +30,8 @@
 - [x] Conversations show whether each person is a service provider or a hirer.
 - [x] Communicate that the platform is free for everyone.
 - [x] Hirer fee brackets shown in the price calculator (charging at payment time waits on a payment provider).
+
+## Proposals and payments (current stage)
+- [ ] Freelancer proposals on projects: send, accept, decline, withdraw; hirer sees service value + fee separately.
+- [ ] Service categories for freelancer projects and services.
+- [ ] Charge the hirer through Mercado Pago (PIX, card, boleto): waits on the Mercado Pago access key.
