@@ -244,8 +244,8 @@ function AdminOverview() {
                     type="monotone"
                     dataKey="matches"
                     name="Matches"
-                    stroke="#7aa7ff"
-                    fill="#7aa7ff"
+                    stroke="#a9c8b8"
+                    fill="#a9c8b8"
                     fillOpacity={0.12}
                   />
                 </AreaChart>
