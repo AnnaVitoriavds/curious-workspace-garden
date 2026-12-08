@@ -46,3 +46,9 @@
 - [ ] Central de negociação no chat, sala de projetos, contratos, disputas.
 - [ ] Pagamentos, carteira e taxas configuráveis: espera a conexão do Mercado Pago.
 - [ ] Academy, Conecta Score, marketing, suporte, investidores (fases 5 e 6).
+
+## Regional e vitrine (briefing 13)
+- [x] Só quem contrata publica vagas e oportunidades; prestadores e quem busca emprego publicam trabalhos e formação.
+- [x] Academy no perfil: cursos e certificados informados pela pessoa.
+- [x] Cidades do DF e Entorno no perfil, nas oportunidades e no Match (filtro por região e serviço).
+- [ ] Cursos próprios com certificado emitido pela plataforma (Academy completa).

@@ -71,6 +71,13 @@
       "when": 1796732663189,
       "tag": "0009_avatars_visible_to_partners",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796734093754,
+      "tag": "0010_portfolio_and_academy",
+      "breakpoints": true
     }
   ]
 }

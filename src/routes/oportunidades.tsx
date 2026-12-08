@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -17,6 +17,9 @@ import {
   Send,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { RegionSelect } from "@/components/conecta/region-select";
+import { inCity } from "@/lib/conecta/regions";
+import { serviceIntent } from "@/lib/conecta/service-intent";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { publicOptions } from "@/lib/conecta/data.functions";
 import { pageHead } from "@/lib/conecta/meta";
@@ -89,10 +92,14 @@ function Marketplace() {
     service_category: null as ServiceCategory | null,
   });
   const [skills, setSkills] = useState("");
+  const [city, setCity] = useState("");
+  // Publishing is a hirer feature; providers and job seekers showcase work in their profile.
+  const canPublish = !user || serviceIntent(user.user_metadata["service_intent"]) === "hire";
   const filtered = data.opportunities.filter(
     (o) =>
       o.category === mode &&
       (mode === "empregos" || !area || o.service_category === area) &&
+      inCity(o.location, city) &&
       `${o.title} ${o.description} ${o.skills.join(" ")}`
         .toLocaleLowerCase()
         .includes(q.toLocaleLowerCase()),
@@ -191,17 +198,30 @@ function Marketplace() {
           <h1>Oportunidades</h1>
           <p>O próximo passo da sua carreira pode estar aqui.</p>
         </div>
-        <Button
-          onClick={() => {
-            if (!user) signIn();
-            else setPublish(true);
-          }}
-        >
-          <Plus />
-          Publicar oportunidade
-        </Button>
+        {canPublish ? (
+          <Button
+            onClick={() => {
+              if (!user) signIn();
+              else setPublish(true);
+            }}
+          >
+            <Plus />
+            Publicar vaga ou oportunidade
+          </Button>
+        ) : (
+          <Button asChild variant="outline">
+            <Link to="/perfil">
+              <Plus />
+              Publicar meus trabalhos
+            </Link>
+          </Button>
+        )}
       </div>
       <div className="market-toolbar">
+        <label className="field-label min-w-48">
+          Região
+          <RegionSelect value={city} onChange={setCity} allowRemote={false} emptyLabel="Todo o DF e Entorno" ariaLabel="Filtrar por região" />
+        </label>
         <div className="segmented">
           {[
             { key: "freelancer" as const, label: "Freelancers" },
@@ -268,7 +288,7 @@ function Marketplace() {
               ? "Tente outra especialidade ou categoria."
               : "Estamos construindo uma comunidade de oportunidades reais.\nSua publicação pode ser o começo de uma boa conexão."}
           </p>
-          <Button
+          {canPublish && <Button
             variant="outline"
             onClick={() => {
               if (!user) signIn();
@@ -280,7 +300,7 @@ function Marketplace() {
           >
             <Plus />
             Publicar a primeira oportunidade
-          </Button>
+          </Button>}
         </div>
       ) : (
         <div className="market-grid">
@@ -396,11 +416,9 @@ function Marketplace() {
               <div className="field-grid">
                 <label className="field-label">
                   Localização
-                  <input
-                    className="field"
+                  <RegionSelect
                     value={form.location}
-                    maxLength={120}
-                    onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))}
+                    onChange={(v) => setForm((f) => ({ ...f, location: v }))}
                   />
                 </label>
                 <label className="field-label">

@@ -32,6 +32,8 @@ import {
   type ConnectionMode,
 } from "@/lib/conecta/connections";
 import { toast } from "sonner";
+import { RegionSelect } from "@/components/conecta/region-select";
+import { inCity } from "@/lib/conecta/regions";
 export const Route = createFileRoute("/match")({
   head: () =>
     pageHead(
@@ -65,7 +67,15 @@ function MatchPage() {
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const owned = (connections?.opportunities ?? []).filter((o) => o.category === mode);
   const activeOp = owned.find((o) => o.id === opportunity);
-  const profiles = data.profiles.filter((p) => p.id !== user?.id && p.available);
+  const [city, setCity] = useState("");
+  const [service, setService] = useState("");
+  const profiles = data.profiles.filter(
+    (p) =>
+      p.id !== user?.id &&
+      p.available &&
+      inCity(p.location, city) &&
+      `${p.title} ${p.skills.join(" ")}`.toLocaleLowerCase().includes(service.trim().toLocaleLowerCase()),
+  );
   const profile = profiles[index];
   const compatibility =
     activeOp && profile ? skillCompatibility(activeOp.skills, profile.skills) : null;
@@ -167,6 +177,34 @@ function MatchPage() {
             {modeLabel[m]}
           </Button>
         ))}
+      </div>
+      <div className="match-context-bar flex flex-wrap gap-3">
+        <label className="field-label min-w-48">
+          Perto de você
+          <RegionSelect
+            value={city}
+            onChange={(v) => {
+              setCity(v);
+              setIndex(0);
+            }}
+            allowRemote={false}
+            emptyLabel="Todo o DF e Entorno"
+            ariaLabel="Região do match"
+          />
+        </label>
+        <label className="field-label min-w-48">
+          Serviço ou especialidade
+          <input
+            className="field"
+            value={service}
+            maxLength={80}
+            placeholder="Ex.: eletricista, design, React"
+            onChange={(e) => {
+              setService(e.target.value);
+              setIndex(0);
+            }}
+          />
+        </label>
       </div>
       <div className="match-context-bar">
         {mode === "networking" ? (

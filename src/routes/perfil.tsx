@@ -10,6 +10,8 @@ import { pageHead } from "@/lib/conecta/meta";
 import { toast } from "sonner";
 import { ServiceIntentPicker } from "@/components/conecta/service-intent-picker";
 import { serviceIntent, type ServiceIntent } from "@/lib/conecta/service-intent";
+import { RegionSelect } from "@/components/conecta/region-select";
+import { Portfolio } from "@/components/conecta/portfolio";
 import { PersonAvatar } from "@/components/conecta/person-avatar";
 import { avatarBucket, avatarError, avatarPathFor } from "@/lib/conecta/avatar";
 export const Route = createFileRoute("/perfil")({
@@ -247,7 +249,6 @@ function ProfilePage() {
             {[
               { key: "name" as const, label: "Nome profissional", max: 100 },
               { key: "title" as const, label: "Título profissional", max: 160 },
-              { key: "location" as const, label: "Localização", max: 120 },
             ].map((f) => (
               <label className="field-label" key={f.key}>
                 {f.label}
@@ -259,6 +260,14 @@ function ProfilePage() {
                 />
               </label>
             ))}
+            <label className="field-label">
+              Cidade onde você atende
+              <RegionSelect
+                value={form.location}
+                emptyLabel="Escolha sua cidade"
+                onChange={(v) => setForm((f) => ({ ...f, location: v }))}
+              />
+            </label>
             <label className="field-label">
               Valor por hora (R$)
               <input
@@ -320,6 +329,9 @@ function ProfilePage() {
             {busy ? "Salvando…" : "Salvar meu perfil"}
           </Button>
         </section>
+      )}
+      {user && !isLoading && !error && serviceIntent(user.user_metadata["service_intent"]) !== "hire" && (
+        <Portfolio userId={user.id} />
       )}
     </>
   );

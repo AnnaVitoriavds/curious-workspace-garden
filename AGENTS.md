@@ -48,3 +48,6 @@ use the editor.
 - Account suspension is enforced by restrict_suspended BEFORE INSERT triggers on user-generated tables; new user-generated tables must get the same trigger.
 - Chat messages go through send_protected_message (send_connection_message is not executable by clients); detect_external_contact in SQL is the single contact/payment detector, also enforced by triggers on freelancer/service proposals and projects.
 - The admin console is its own /admin layout outside the Conecta Shell, with its own sidebar and dark theme.
+- Locations use the fixed DF + Entorno city list in src/lib/conecta/regions.ts (RegionSelect) so region filters match exactly; "Remoto" matches every city.
+- Portfolio and Academy items live in portfolio_items (owner writes, public-profile reads) with the suspension trigger and the external-contact detector.
+- Publishing jobs/opportunities is shown only to hirers (UI rule by onboarding intent, not a permission); providers and job seekers publish portfolio items instead.
