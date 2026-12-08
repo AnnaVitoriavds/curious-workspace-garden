@@ -65,3 +65,16 @@
 - [ ] Etapa 5: disputas e mediação, dashboard financeiro, notificações por e-mail e push.
 - [ ] Regras comerciais de contratação de emprego configuráveis pela Super Administradora.
 - [ ] Revisão jurídica dos textos dos termos (texto inicial escrito a partir do briefing).
+
+## Redesign premium (briefing 17)
+- [x] Cores do logotipo (verde e dourado) no app inteiro, modo claro e escuro, fontes Sora e Manrope.
+- [x] Menu lateral recolhível por grupos e barra inferior no celular (Início, Explorar, Match, Mensagens, Perfil).
+- [x] Tela de entrada dividida com frase institucional e três caminhos.
+- [x] Painéis por perfil: prestador, quem busca emprego, contratante pessoa física e empresa.
+- [x] Animação de conexão no Match mútuo.
+- [ ] Chat em três colunas com barra de progresso da negociação.
+- [ ] Perfil profissional com capa e galeria; visualizar como contratante.
+- [ ] Marketplace de profissionais com filtros laterais, lista/cards e favoritos.
+- [ ] Central de notificações por categoria.
+- [ ] Sala de projetos, carteira financeira (espera o Mercado Pago), Academy em formato streaming, gamificação, Kanban e calendário.
+- [ ] Redesenho da Central de comando.

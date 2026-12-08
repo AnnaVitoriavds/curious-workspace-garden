@@ -56,3 +56,6 @@ use the editor.
 - Freelancer/service projects are published through the /publicar-projeto wizard; the structured brief goes in opportunities.details plus budget_mode/min/max, validated by src/lib/conecta/project-brief.ts and enforced by the require_project_brief trigger.
 - Project attachments go in the private project-files bucket under the owner's folder; signed-in users read only files referenced by a published project.
 - AI helpers that return structured data use runStructured in src/lib/conecta/ai.server.ts (reserves the daily quota, logs usage, never retries); AI only suggests, the hirer approves the final project.
+- Menu groups per objective and the five phone tabs live in src/lib/conecta/navigation.ts; list only pages that exist so the menu never leads to empty screens.
+- The visual identity is the logo palette (emerald + gold on carbon, ivory light mode) defined as tokens in src/styles.css, with Sora headings and Manrope text; new shared styles use the cx- prefix so older page styles can be retired gradually.
+- The home screen renders one dashboard per objective (src/components/conecta/dashboards.tsx) from useDashboard's real counts; values the platform cannot yet confirm (payments, scores) are labelled, never estimated.

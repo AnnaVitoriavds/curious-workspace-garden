@@ -25,16 +25,17 @@ export function MatchCelebration({
       }}
     >
       <DialogContent className="match-celebration">
-        <div className="match-celebration-mark">
-          <HeartHandshake size={34} />
-        </div>
-        <span className="eyebrow justify-center">DUAS PESSOAS. UMA NOVA POSSIBILIDADE.</span>
-        <DialogTitle>
-          DEU MATCH
-          <br />
-          PROFISSIONAL!
-        </DialogTitle>
-        <DialogDescription>Grandes oportunidades começam com boas conexões.</DialogDescription>
+        <svg className="cx-connect" viewBox="0 0 160 80" aria-hidden>
+          <line x1="40" y1="40" x2="120" y2="40" className="cx-connect-line" />
+          <rect x="22" y="22" width="36" height="36" rx="10" className="cx-connect-a" />
+          <circle cx="120" cy="40" r="18" className="cx-connect-b" />
+          <circle cx="80" cy="40" r="5" className="cx-connect-dot" />
+        </svg>
+        <span className="eyebrow justify-center">CONEXÃO REALIZADA</span>
+        <DialogTitle>Vocês fizeram uma conexão!</DialogTitle>
+        <DialogDescription>
+          Comece uma conversa e transforme essa oportunidade em realidade.
+        </DialogDescription>
         <div className="match-duo">
           <div>
             <PersonAvatar

@@ -42,6 +42,7 @@ import {
   workModes,
 } from "@/lib/conecta/auth-forms";
 import { setRememberChoice } from "@/lib/conecta/remember";
+import workspace from "@/assets/conecta-workspace.jpg.asset.json";
 
 export const Route = createFileRoute("/entrar")({
   head: () =>
@@ -64,7 +65,7 @@ const profiles: {
 }[] = [
   {
     key: "provide",
-    title: "Sou prestador de serviços",
+    title: "Quero oferecer meus serviços",
     text: "Encontre projetos, ofereça seus serviços, conquiste clientes e desenvolva suas habilidades gratuitamente.",
     icon: BriefcaseBusiness,
     tone: "lavender",
@@ -72,21 +73,21 @@ const profiles: {
       "Seu talento merece oportunidades. Cadastre-se gratuitamente e comece a conquistar novos clientes.",
   },
   {
-    key: "hire",
-    title: "Quero contratar",
-    text: "Encontre profissionais qualificados, publique projetos e contrate serviços com segurança.",
-    icon: Handshake,
-    tone: "mint",
-    welcome: "Encontre o profissional certo para transformar suas ideias em realidade.",
-  },
-  {
     key: "job",
-    title: "Estou buscando emprego",
+    title: "Quero encontrar um emprego",
     text: "Encontre vagas, crie seu currículo com inteligência artificial e conquiste novas oportunidades gratuitamente.",
     icon: GraduationCap,
     tone: "blue",
     welcome:
       "Sua próxima oportunidade começa aqui. Encontre vagas, desenvolva suas habilidades e cresça profissionalmente sem pagar nada.",
+  },
+  {
+    key: "hire",
+    title: "Quero contratar profissionais",
+    text: "Encontre profissionais qualificados, publique projetos e contrate serviços com segurança.",
+    icon: Handshake,
+    tone: "mint",
+    welcome: "Encontre o profissional certo para transformar suas ideias em realidade.",
   },
 ];
 
@@ -117,22 +118,49 @@ function AccessPage() {
 
   return (
     <div className="auth-page">
-      <aside className="auth-aside">
+      <aside className="auth-aside cx-auth-visual">
         <Link to="/" className="brand">
           <BrandMark />
           <span>
-            CONECTA <b>IA</b>
+            Conecta <b>IA</b>
           </span>
         </Link>
+        <div className="cx-auth-stage" aria-hidden>
+          <div className="cx-auth-orbit">
+            <span />
+            <span />
+            <span />
+          </div>
+          <img src={workspace.url} alt="" className="cx-auth-photo" />
+          <div className="cx-float one">
+            <HeartHandshake size={16} />
+            <span>
+              <strong>Match por região e serviço</strong>
+              <small>DF e Entorno</small>
+            </span>
+          </div>
+          <div className="cx-float two">
+            <BadgeCheck size={16} />
+            <span>
+              <strong>Proposta clara</strong>
+              <small>Valor, prazo e entregas</small>
+            </span>
+          </div>
+          <div className="cx-float three">
+            <ShieldCheck size={16} />
+            <span>
+              <strong>Contrato aceito pelas duas partes</strong>
+              <small>Tudo dentro da plataforma</small>
+            </span>
+          </div>
+        </div>
         <div>
-          <h2>Talento existe. Oportunidades também. O que falta é a conexão certa.</h2>
+          <h2>O futuro do trabalho começa com a conexão certa.</h2>
           <ul>
             {[
-              { icon: HeartHandshake, t: "Match inteligente" },
-              { icon: Gift, t: "Oportunidades gratuitas" },
-              { icon: Sparkles, t: "Inteligência artificial" },
-              { icon: BadgeCheck, t: "Minicursos e certificados" },
-              { icon: ShieldCheck, t: "Contratações seguras" },
+              { icon: Gift, t: "Gratuito para profissionais e candidatos" },
+              { icon: Sparkles, t: "Inteligência artificial em cada etapa" },
+              { icon: ShieldCheck, t: "Negociações protegidas" },
             ].map((d) => (
               <li key={d.t}>
                 <span>
@@ -143,9 +171,14 @@ function AccessPage() {
             ))}
           </ul>
         </div>
-        <p>Gratuito para profissionais e para quem busca emprego.</p>
       </aside>
       <section className="auth-main">
+        <Link to="/" className="cx-auth-mobile-brand">
+          <BrandMark size={30} />
+          <span>
+            Conecta <b>IA</b>
+          </span>
+        </Link>
         <div className="auth-panel" key={`${modo}-${perfil ?? ""}`}>
           {modo === "recuperar" ? (
             <Recover onBack={() => go({ modo: "login" })} />

@@ -5,27 +5,30 @@ import { PersonAvatar } from "./person-avatar";
 import { intentLabel } from "@/lib/conecta/avatar";
 import {
   LayoutDashboard,
-  BriefcaseBusiness,
+  Compass,
   HeartHandshake,
-  Sparkles,
-  Calculator,
-  Users,
+  FileSignature,
+  ScrollText,
+  MessageCircle,
   UserRound,
+  Sparkles,
+  Users,
+  Calculator,
+  FilePlus2,
+  FileText,
   Search,
-  Bell,
-  ArrowUpRight,
   Moon,
   Sun,
   Menu,
   X,
   LogOut,
-  Compass,
-  MessageCircle,
-  FileSignature,
+  ArrowUpRight,
   ShieldCheck,
-  ScrollText,
+  PanelLeftClose,
+  PanelLeftOpen,
+  type LucideIcon,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "./session";
 import { supabase } from "@/integrations/supabase/client";
@@ -33,18 +36,27 @@ import { toast } from "sonner";
 import { Notifications } from "./notifications";
 import { useConnectionUpdates } from "./use-connections";
 import { useStaff } from "./use-staff";
-const nav = [
-  { to: "/" as const, label: "Visão geral", icon: LayoutDashboard },
-  { to: "/oportunidades" as const, label: "Oportunidades", icon: BriefcaseBusiness },
-  { to: "/propostas" as const, label: "Propostas", icon: FileSignature },
-  { to: "/contratos" as const, label: "Contratos", icon: ScrollText },
-  { to: "/match" as const, label: "Conecta Match", icon: HeartHandshake },
-  { to: "/conexoes" as const, label: "Minhas conexões", icon: Users },
-  { to: "/conversas" as const, label: "Conversas", icon: MessageCircle },
-  { to: "/ia" as const, label: "IA Conecta", icon: Sparkles },
-  { to: "/price" as const, label: "Conecta Price", icon: Calculator },
-  { to: "/perfil" as const, label: "Meu perfil", icon: UserRound },
-];
+import { serviceIntent } from "@/lib/conecta/service-intent";
+import { bottomTabs, isActive, navGroups, type NavIcon } from "@/lib/conecta/navigation";
+
+const icons: Record<NavIcon, LucideIcon> = {
+  home: LayoutDashboard,
+  explore: Compass,
+  match: HeartHandshake,
+  proposal: FileSignature,
+  contract: ScrollText,
+  chat: MessageCircle,
+  profile: UserRound,
+  ai: Sparkles,
+  network: Users,
+  price: Calculator,
+  publish: FilePlus2,
+  terms: FileText,
+};
+
+const themeKey = "conecta:theme";
+const collapseKey = "conecta:sidebar-collapsed";
+
 export function Shell({ children }: { children: ReactNode }) {
   useConnectionUpdates();
   const { user, signIn } = useSession();
@@ -52,7 +64,16 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = useLocation().pathname;
   const [mobile, setMobile] = useState(false);
   const [dark, setDark] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [search, setSearch] = useState("");
+  useEffect(() => {
+    const stored = localStorage.getItem(themeKey);
+    const wantDark = stored ? stored === "dark" : false;
+    document.documentElement.classList.toggle("dark", wantDark);
+    setDark(wantDark);
+    setCollapsed(localStorage.getItem(collapseKey) === "1");
+  }, []);
+  useEffect(() => setMobile(false), [path]);
   const name =
     (typeof user?.user_metadata["full_name"] === "string"
       ? user.user_metadata["full_name"].split(" ")[0]
@@ -72,184 +93,171 @@ export function Shell({ children }: { children: ReactNode }) {
   });
   if (path === "/entrar" || path === "/redefinir-senha" || path.startsWith("/admin"))
     return <>{children}</>;
+  const intent = serviceIntent(user?.user_metadata["service_intent"] ?? own?.service_intent);
+  const groups = navGroups(intent);
+  const current =
+    groups.flatMap((g) => g.items).find((n) => isActive(path, n.to))?.label ?? "CONECTA IA";
   function toggleTheme() {
-    setDark((v) => !v);
-    document.documentElement.classList.toggle("dark");
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    localStorage.setItem(themeKey, next ? "dark" : "light");
+  }
+  function toggleCollapsed() {
+    const next = !collapsed;
+    setCollapsed(next);
+    localStorage.setItem(collapseKey, next ? "1" : "0");
   }
   return (
-    <div className="app-layout">
-      <aside className={`sidebar ${mobile ? "is-open" : ""}`}>
-        <Link to="/" className="brand">
-          <BrandMark />
-          <span>
-            CONECTA <b>IA</b>
-          </span>
-        </Link>
-        <Button
-          className="mobile-close"
-          variant="ghost"
-          size="icon"
-          aria-label="Fechar menu"
-          onClick={() => setMobile(false)}
-        >
-          <X />
-        </Button>
-        <div className="workspace-label">
-          <span className="status-dot" /> Seu espaço profissional
+    <div className={`cx-app ${collapsed ? "is-collapsed" : ""}`}>
+      <aside className={`cx-side ${mobile ? "is-open" : ""}`} aria-label="Menu principal">
+        <div className="cx-side-head">
+          <Link to="/" className="cx-brand" title="CONECTA IA">
+            <BrandMark size={34} />
+            <span className="cx-hide-collapsed">
+              Conecta <b>IA</b>
+            </span>
+          </Link>
+          <button
+            type="button"
+            className="cx-icon-btn cx-desktop-only"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+            title={collapsed ? "Expandir menu" : "Recolher menu"}
+          >
+            {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+          </button>
+          <button
+            type="button"
+            className="cx-icon-btn cx-mobile-only"
+            onClick={() => setMobile(false)}
+            aria-label="Fechar menu"
+          >
+            <X size={18} />
+          </button>
         </div>
-        <nav>
-          <p className="nav-caption">PRINCIPAL</p>
-          {nav.slice(0, 6).map((n) => (
-            <Button
-              asChild
-              variant="ghost"
-              key={n.to}
-              className={`nav-item ${path === n.to ? "active" : ""}`}
-            >
-              <Link to={n.to} onClick={() => setMobile(false)}>
-                <n.icon />
-                {n.label}
-                {n.to === "/match" && <span className="mini-tag">NOVO</span>}
-              </Link>
-            </Button>
+        <nav className="cx-nav">
+          {groups.map((g) => (
+            <div key={g.title} className="cx-nav-group">
+              <p className="cx-nav-title cx-hide-collapsed">{g.title}</p>
+              {g.items.map((n) => {
+                const Icon = icons[n.icon];
+                const active = isActive(path, n.to);
+                return (
+                  <Link
+                    key={n.to + n.label}
+                    to={n.to}
+                    className={`cx-nav-item ${active ? "is-active" : ""}`}
+                    aria-current={active ? "page" : undefined}
+                    title={collapsed ? n.label : undefined}
+                  >
+                    <Icon size={18} strokeWidth={1.8} />
+                    <span className="cx-hide-collapsed">{n.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           ))}
           {staff.data && (
-            <Button asChild variant="ghost" className="nav-item">
-              <Link to="/admin" onClick={() => setMobile(false)}>
-                <ShieldCheck />
-                Central de comando
+            <div className="cx-nav-group">
+              <p className="cx-nav-title cx-hide-collapsed">Administração</p>
+              <Link to="/admin" className="cx-nav-item" title={collapsed ? "Central de comando" : undefined}>
+                <ShieldCheck size={18} strokeWidth={1.8} />
+                <span className="cx-hide-collapsed">Central de comando</span>
               </Link>
-            </Button>
-          )}
-          <p className="nav-caption mt-7">SEU POTENCIAL, AMPLIADO</p>
-          {nav.slice(6).map((n) => (
-            <Button
-              asChild
-              variant="ghost"
-              key={n.to}
-              className={`nav-item ${path === n.to ? "active" : ""}`}
-            >
-              <Link to={n.to} onClick={() => setMobile(false)}>
-                <n.icon />
-                {n.label}
-                {n.to === "/ia" && <span className="tiny-spark">✦</span>}
-              </Link>
-            </Button>
-          ))}
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="first-opportunity">
-            <span className="first-icon">
-              <Compass size={20} />
-            </span>
-            <h3>
-              Seu primeiro passo
-              <br />
-              pode mudar tudo.
-            </h3>
-            <p>Construa seu próximo capítulo profissional.</p>
-            <Button asChild variant="link" className="p-0 h-auto">
-              <Link to="/ia" search={{ tool: "Carreira" }}>
-                Começar minha jornada <ArrowUpRight />
-              </Link>
-            </Button>
-          </div>
-          <div className="sidebar-account">
-            {user ? (
-              <PersonAvatar name={name} path={own?.avatar_path} />
-            ) : (
-              <span className="avatar">
-                <UserRound size={18} />
-              </span>
-            )}
-            <div>
-              <strong>{user ? name : "Vamos nos conectar?"}</strong>
-              <span>
-                {user
-                  ? (intentLabel(own?.service_intent) ?? "Conta profissional")
-                  : "Entre para começar"}
-              </span>
             </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              title={user ? "Sair da conta" : "Entrar"}
-              aria-label={user ? "Sair da conta" : "Entrar"}
-              onClick={async () => {
-                if (user) {
-                  const { error } = await supabase.auth.signOut();
-                  if (error) toast.error("Não foi possível sair.");
-                } else signIn();
-              }}
-            >
-              {user ? <LogOut /> : <ArrowUpRight />}
-            </Button>
+          )}
+        </nav>
+        <div className="cx-side-account">
+          {user ? (
+            <PersonAvatar name={name} path={own?.avatar_path} />
+          ) : (
+            <span className="avatar">
+              <UserRound size={18} />
+            </span>
+          )}
+          <div className="cx-hide-collapsed min-w-0">
+            <strong>{user ? name : "Vamos nos conectar?"}</strong>
+            <span>
+              {user ? (intentLabel(own?.service_intent) ?? "Conta profissional") : "Entre para começar"}
+            </span>
           </div>
+          <button
+            type="button"
+            className="cx-icon-btn cx-hide-collapsed"
+            title={user ? "Sair da conta" : "Entrar"}
+            aria-label={user ? "Sair da conta" : "Entrar"}
+            onClick={async () => {
+              if (user) {
+                const { error } = await supabase.auth.signOut();
+                if (error) toast.error("Não conseguimos encerrar sua sessão. Tente de novo.");
+              } else signIn();
+            }}
+          >
+            {user ? <LogOut size={17} /> : <ArrowUpRight size={17} />}
+          </button>
         </div>
       </aside>
-      {mobile && <div className="mobile-overlay" onClick={() => setMobile(false)} />}
-      <div className="main-column">
-        <header className="topbar">
-          <div className="flex items-center gap-3">
-            <Button
-              className="mobile-menu"
-              variant="ghost"
-              size="icon"
-              aria-label="Abrir menu"
+      {mobile && <div className="cx-overlay" onClick={() => setMobile(false)} />}
+      <div className="cx-main">
+        <header className="cx-top">
+          <div className="flex min-w-0 items-center gap-2">
+            <button
+              type="button"
+              className="cx-icon-btn cx-mobile-only"
+              aria-label="Abrir menu completo"
               onClick={() => setMobile(true)}
             >
-              <Menu />
-            </Button>
-            <span className="breadcrumb">
-              Meu espaço <span>/</span>{" "}
-              <strong>{nav.find((n) => n.to === path)?.label ?? "CONECTA IA"}</strong>
+              <Menu size={20} />
+            </button>
+            <Link to="/" className="cx-brand cx-mobile-only" aria-label="Início">
+              <BrandMark size={28} />
+            </Link>
+            <span className="cx-crumb">
+              <span className="cx-desktop-only">Meu espaço /</span> <strong>{current}</strong>
             </span>
           </div>
-          <div className="header-actions">
-            <form className="global-search" action="/oportunidades">
+          <div className="cx-top-actions">
+            <form className="cx-search" action="/oportunidades" role="search">
               <Search size={16} />
               <input
                 name="q"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar oportunidades..."
-                aria-label="Buscar oportunidades"
+                placeholder="Buscar projetos, vagas e serviços"
+                aria-label="Buscar projetos, vagas e serviços"
               />
+              <kbd>Enter</kbd>
             </form>
-            <Button
-              variant="ghost"
-              size="icon"
+            <button
+              type="button"
+              className="cx-icon-btn"
               onClick={toggleTheme}
               title={dark ? "Modo claro" : "Modo escuro"}
               aria-label={dark ? "Modo claro" : "Modo escuro"}
             >
-              {dark ? <Sun /> : <Moon />}
-            </Button>
+              {dark ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
             <Notifications />
-            <Button
-              variant={user ? "secondary" : "default"}
-              className="account-button"
-              onClick={() => {
-                if (!user) signIn();
-                else window.location.assign("/perfil");
-              }}
-            >
-              {user ? name : "Entrar"}
-              {user ? <UserRound /> : <ArrowUpRight />}
-            </Button>
+            {!user && (
+              <Button size="sm" onClick={() => signIn()}>
+                Entrar <ArrowUpRight />
+              </Button>
+            )}
           </div>
         </header>
-        <main className="page-content">
+        <main className="page-content cx-page">
           {user && own && !own.avatar_path && path !== "/perfil" && (
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
-              <p className="min-w-0 text-sm">
-                <strong>Adicione sua foto de perfil.</strong> Profissionais, contratantes e empresas
-                com foto transmitem mais confiança nos matches, propostas e conversas.
+            <div className="cx-reminder">
+              <span className="cx-reminder-icon">
+                <UserRound size={18} />
+              </span>
+              <p className="min-w-0">
+                <strong>Adicione sua foto de perfil.</strong> Perfis com foto transmitem mais
+                confiança nos matches, propostas e conversas.
               </p>
-              <Button asChild size="sm">
-                <Link to="/perfil">
-                  <UserRound /> Adicionar foto
-                </Link>
+              <Button asChild size="sm" variant="outline">
+                <Link to="/perfil">Adicionar foto</Link>
               </Button>
             </div>
           )}
@@ -257,15 +265,29 @@ export function Shell({ children }: { children: ReactNode }) {
         </main>
         <footer className="app-footer">
           <span>© 2026 CONECTA IA</span>
-          <span>A conexão certa. O valor justo.</span>
+          <span>Uma nova experiência para o futuro do trabalho.</span>
           <Link to="/termos" className="underline-offset-4 hover:underline">
             Termos de uso
           </Link>
-          <span className="flex items-center gap-2">
-            <span className="status-dot" /> Conexões que transformam
-          </span>
         </footer>
       </div>
+      <nav className="cx-tabs" aria-label="Navegação principal">
+        {bottomTabs.map((t) => {
+          const Icon = icons[t.icon];
+          const active = isActive(path, t.to);
+          return (
+            <Link
+              key={t.to}
+              to={t.to}
+              className={`cx-tab ${active ? "is-active" : ""}`}
+              aria-current={active ? "page" : undefined}
+            >
+              <Icon size={21} strokeWidth={active ? 2.2 : 1.8} />
+              <span>{t.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

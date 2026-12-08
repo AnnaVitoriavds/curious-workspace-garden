@@ -13,14 +13,17 @@ export function BriefingAssistant({
   open,
   onOpenChange,
   onUse,
+  initialText = "",
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onUse: (r: BriefingResult) => void;
+  /** Prefills the first message (e.g. from the dashboard search); the hirer still sends it. */
+  initialText?: string;
 }) {
   const ask = useServerFn(briefingTurn);
   const [messages, setMessages] = useState<Msg[]>([]);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText);
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<BriefingResult | null>(null);
 

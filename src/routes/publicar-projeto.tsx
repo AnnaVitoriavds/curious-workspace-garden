@@ -44,7 +44,10 @@ export const Route = createFileRoute("/publicar-projeto")({
       "Publicar projeto",
       "Descreva seu projeto em etapas, com ajuda do Conecta Briefing IA, e receba propostas de profissionais.",
     ),
-  validateSearch: z.object({ tipo: z.enum(["freelancer", "servicos"]).optional() }),
+  validateSearch: z.object({
+    tipo: z.enum(["freelancer", "servicos"]).optional(),
+    ideia: z.string().max(500).optional(),
+  }),
   component: PublishProject,
 });
 
@@ -60,7 +63,7 @@ function PublishProject() {
   const [draft, setDraft] = useState<ProjectDraft>(() => emptyDraft(search.tipo ?? "freelancer"));
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [assistant, setAssistant] = useState(false);
+  const [assistant, setAssistant] = useState(!!search.ideia);
   const [uploading, setUploading] = useState(false);
   const [reviewing, setReviewing] = useState(false);
   const [analysis, setAnalysis] = useState<ProjectReview | null>(null);
@@ -541,6 +544,7 @@ function PublishProject() {
       <BriefingAssistant
         open={assistant}
         onOpenChange={setAssistant}
+        initialText={search.ideia ?? ""}
         onUse={(r) => {
           const b = r.brief;
           const cat = serviceCategories.find((c) => c.key === r.service_category)?.key;
