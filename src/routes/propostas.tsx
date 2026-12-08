@@ -1,10 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { FileSignature, Check, X, Undo2, Clock, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/components/conecta/session";
+import { useFeeBrackets } from "@/components/conecta/use-fee-brackets";
 import { supabase } from "@/integrations/supabase/client";
 import { pageHead } from "@/lib/conecta/meta";
 import { money } from "@/lib/conecta/pricing";
@@ -42,6 +43,8 @@ function Proposals() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<"received" | "sent">("received");
   const [busy, setBusy] = useState<string | null>(null);
+  const { brackets } = useFeeBrackets();
+  const navigate = useNavigate();
   const { data, isLoading, error } = useQuery({
     queryKey: ["proposals", user?.id],
     enabled: !!user,
@@ -57,18 +60,23 @@ function Proposals() {
       const list = (rows ?? []) as Row[];
       const opIds = [...new Set(list.map((r) => r.opportunity_id))];
       const people = [...new Set(list.flatMap((r) => [r.provider_id, r.hirer_id]))];
-      const [ops, profiles] = await Promise.all([
+      const acceptedIds = list.filter((r) => r.status === "accepted").map((r) => r.id);
+      const [ops, profiles, contracts] = await Promise.all([
         opIds.length
           ? supabase.from("opportunities").select("id,title").in("id", opIds)
           : Promise.resolve({ data: [] as { id: string; title: string }[] }),
         people.length
           ? supabase.from("profiles").select("id,name").in("id", people)
           : Promise.resolve({ data: [] as { id: string; name: string }[] }),
+        acceptedIds.length
+          ? supabase.from("contracts").select("id,proposal_id,status").in("proposal_id", acceptedIds)
+          : Promise.resolve({ data: [] as { id: string; proposal_id: string; status: string }[] }),
       ]);
       return {
         rows: list,
         titles: new Map((ops.data ?? []).map((o) => [o.id, o.title])),
         names: new Map((profiles.data ?? []).map((p) => [p.id, p.name])),
+        contracts: new Map((contracts.data ?? []).map((c) => [c.proposal_id, c])),
       };
     },
   });
@@ -82,13 +90,24 @@ function Proposals() {
     else {
       toast.success(
         action === "accept"
-          ? "Proposta aceita. O próximo passo é combinar o contrato."
+          ? "Proposta aceita. Agora gere o contrato para as duas partes confirmarem."
           : action === "decline"
             ? "Proposta recusada."
             : "Proposta retirada.",
       );
       qc.invalidateQueries({ queryKey: ["proposals"] });
     }
+  }
+
+  async function makeContract(id: string) {
+    setBusy(id);
+    const { data: contractId, error } = await supabase.rpc("create_contract", { _proposal: id });
+    setBusy(null);
+    if (error) { toast.error(error.message || "Não foi possível gerar o contrato."); return; }
+    toast.success("Contrato gerado. Revise e confirme o aceite.");
+    void qc.invalidateQueries({ queryKey: ["proposals"] });
+    void qc.invalidateQueries({ queryKey: ["contracts"] });
+    void navigate({ to: "/contratos", search: { id: contractId } });
   }
 
   if (!user)
@@ -176,7 +195,7 @@ function Proposals() {
       ) : (
         <div className="grid gap-4">
           {rows.map((r) => {
-            const b = proposalBreakdown(Number(r.amount));
+            const b = proposalBreakdown(Number(r.amount), brackets);
             const isHirer = r.hirer_id === user.id;
             const other = data?.names.get(isHirer ? r.provider_id : r.hirer_id) ?? "Profissional";
             const status = r.status as ProposalStatus;
@@ -256,12 +275,31 @@ function Proposals() {
                     )}
                   </div>
                 )}
-                {status === "accepted" && (
-                  <p className="form-note">
-                    Proposta aceita. Contrato e pagamento pelo Mercado Pago ainda serão
-                    liberados; nenhuma cobrança foi feita.
-                  </p>
-                )}
+                {status === "accepted" && (() => {
+                  const contract = data?.contracts.get(r.id);
+                  if (contract)
+                    return (
+                      <Button asChild variant="outline">
+                        <Link to="/contratos" search={{ id: contract.id }}>
+                          <FileSignature /> Ver contrato
+                        </Link>
+                      </Button>
+                    );
+                  return isHirer ? (
+                    <div className="grid gap-2">
+                      <Button disabled={busy === r.id} onClick={() => void makeContract(r.id)}>
+                        <FileSignature /> Gerar contrato
+                      </Button>
+                      <p className="form-note">
+                        Os valores e a taxa ficam congelados no contrato. Nenhuma cobrança é feita agora.
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="form-note">
+                      Proposta aceita. Quem contrata vai gerar o contrato para vocês dois confirmarem.
+                    </p>
+                  );
+                })()}
               </article>
             );
           })}

@@ -49,14 +49,43 @@ export function calculatePrice(input: PricingInput) {
 export const money = (v: number) =>
   new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v);
 
-export function hirerFeeRate(projectValue: number) {
-  if (projectValue <= 500) return 5;
-  if (projectValue <= 2000) return 10;
-  if (projectValue <= 10000) return 20;
-  return 30;
+export type FeeBracket = { upTo: number | null; rate: number };
+/** Owner-confirmed starting brackets; the admin console can change them in the database. */
+export const defaultFeeBrackets: FeeBracket[] = [
+  { upTo: 500, rate: 5 },
+  { upTo: 2000, rate: 10 },
+  { upTo: 10000, rate: 20 },
+  { upTo: null, rate: 30 },
+];
+export function hirerFeeRate(projectValue: number, brackets: FeeBracket[] = defaultFeeBrackets) {
+  const hit = brackets.find((b) => b.upTo === null || projectValue <= b.upTo);
+  return hit?.rate ?? brackets[brackets.length - 1]?.rate ?? 30;
 }
-export function hirerFee(projectValue: number) {
-  const rate = hirerFeeRate(projectValue);
+export function hirerFee(projectValue: number, brackets: FeeBracket[] = defaultFeeBrackets) {
+  const rate = hirerFeeRate(projectValue, brackets);
   const fee = round((projectValue * rate) / 100);
   return { rate, fee, hirerTotal: round(projectValue + fee) };
+}
+const pct = (v: number) => `${String(v).replace(".", ",")}%`;
+/** Plain-language description of the brackets, e.g. "5% até R$ 500,00 e 30% acima". */
+export function describeFeeBrackets(brackets: FeeBracket[] = defaultFeeBrackets) {
+  const parts = brackets.map((b) => (b.upTo === null ? `${pct(b.rate)} acima` : `${pct(b.rate)} até ${money(b.upTo)}`));
+  if (parts.length <= 1) return parts[0] ?? "";
+  return `${parts.slice(0, -1).join(", ")} e ${parts[parts.length - 1]}`;
+}
+/** Checks a bracket list the same way the database does before saving. */
+export function feeBracketErrors(brackets: FeeBracket[]): string[] {
+  const errors: string[] = [];
+  if (brackets.length < 1 || brackets.length > 10) errors.push("Use de 1 a 10 faixas.");
+  let prev = 0;
+  brackets.forEach((b, i) => {
+    if (!Number.isFinite(b.rate) || b.rate < 0 || b.rate > 30) errors.push(`Faixa ${i + 1}: a taxa deve ficar entre 0% e 30%.`);
+    const last = i === brackets.length - 1;
+    if (last && b.upTo !== null) errors.push("A última faixa vale para qualquer valor acima e não tem limite.");
+    if (!last) {
+      if (b.upTo === null || !Number.isFinite(b.upTo) || b.upTo <= prev) errors.push(`Faixa ${i + 1}: os limites devem ser crescentes.`);
+      else prev = b.upTo;
+    }
+  });
+  return errors;
 }

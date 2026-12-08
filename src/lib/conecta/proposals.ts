@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { hirerFee } from "./pricing";
+import { hirerFee, type FeeBracket } from "./pricing";
 
 export const serviceCategories = [
   { key: "tecnologia", label: "Tecnologia e programação" },
@@ -43,7 +43,7 @@ export const proposalStatusLabel: Record<ProposalStatus, string> = {
 };
 
 /** What each side sees for a proposal: the provider always receives the full agreed amount. */
-export function proposalBreakdown(amount: number) {
-  const { rate, fee, hirerTotal } = hirerFee(amount);
+export function proposalBreakdown(amount: number, brackets?: FeeBracket[]) {
+  const { rate, fee, hirerTotal } = hirerFee(amount, brackets);
   return { providerReceives: amount, feeRate: rate, hirerFee: fee, hirerTotal };
 }

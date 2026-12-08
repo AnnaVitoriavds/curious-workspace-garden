@@ -14,6 +14,7 @@ import { useStaff } from "@/components/conecta/use-staff";
 import { supabase } from "@/integrations/supabase/client";
 import { canOpen, percent } from "@/lib/conecta/admin";
 import { proposalBreakdown } from "@/lib/conecta/proposals";
+import { useFeeBrackets } from "@/components/conecta/use-fee-brackets";
 
 const periods = [7, 30, 90, 365] as const;
 export const Route = createFileRoute("/admin/")({
@@ -70,6 +71,7 @@ function AdminOverview() {
   const { user } = useSession();
   const staff = useStaff();
   const role = staff.data?.role ?? null;
+  const { brackets } = useFeeBrackets();
   const q = useQuery({
     queryKey: ["admin", "overview", dias],
     enabled: canOpen(role, "overview"),
@@ -92,7 +94,7 @@ function AdminOverview() {
   const o = q.data;
   const accepted = (o?.acceptedAmounts ?? []).map(Number);
   const volume = accepted.reduce((a, b) => a + b, 0);
-  const fees = accepted.reduce((a, b) => a + proposalBreakdown(b).hirerFee, 0);
+  const fees = accepted.reduce((a, b) => a + proposalBreakdown(b, brackets).hirerFee, 0);
   const sentTotal = Object.values(o?.proposals ?? {}).reduce((a, b) => a + b, 0);
   return (
     <div className="grid gap-6">
@@ -173,7 +175,7 @@ function AdminOverview() {
             <Kpi
               label="Taxas previstas de contratantes"
               value={brl(fees)}
-              hint="Pelas faixas de 5% a 30%"
+              hint="Pelas faixas de taxa atuais (contratos usam a taxa congelada)"
             />
             <Kpi
               label="Receita recebida"

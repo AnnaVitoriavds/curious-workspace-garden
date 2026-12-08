@@ -23,6 +23,7 @@ import {
   MessageCircle,
   FileSignature,
   ShieldCheck,
+  ScrollText,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,7 @@ const nav = [
   { to: "/" as const, label: "Visão geral", icon: LayoutDashboard },
   { to: "/oportunidades" as const, label: "Oportunidades", icon: BriefcaseBusiness },
   { to: "/propostas" as const, label: "Propostas", icon: FileSignature },
+  { to: "/contratos" as const, label: "Contratos", icon: ScrollText },
   { to: "/match" as const, label: "Conecta Match", icon: HeartHandshake },
   { to: "/conexoes" as const, label: "Minhas conexões", icon: Users },
   { to: "/conversas" as const, label: "Conversas", icon: MessageCircle },

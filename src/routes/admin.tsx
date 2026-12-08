@@ -15,6 +15,7 @@ import {
   Moon,
   Sun,
   FileText,
+  Percent,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/components/conecta/session";
@@ -41,6 +42,7 @@ const sections: { to: string; label: string; icon: typeof Users; section: AdminS
   { to: "/admin/usuarios", label: "Gestão de usuários", icon: Users, section: "users" },
   { to: "/admin/moderacao", label: "Moderação", icon: ShieldAlert, section: "moderation" },
   { to: "/admin/termos", label: "Termos de uso", icon: FileText, section: "terms" },
+  { to: "/admin/taxas", label: "Taxas (SmartFee)", icon: Percent, section: "fees" },
   { to: "/admin/equipe", label: "Administradores", icon: UserCog, section: "team" },
   { to: "/admin/auditoria", label: "Auditoria", icon: ScrollText, section: "audit" },
 ];

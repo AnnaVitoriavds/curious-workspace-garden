@@ -57,7 +57,9 @@
 - [x] Etapa 1: termos de aceite por perfil com versões, histórico, novo aceite e edição na Central de comando.
 - [x] Etapa 1: cadastro de projetos em 6 etapas com anexos, revisão inteligente e Conecta Briefing IA.
 - [x] Faixas de taxa mantidas em 5% a 30% (decisão da dona).
-- [ ] Etapa 2: Conecta SmartFee configurável na Central, negociação no chat e contratos com aceite e valores congelados.
+- [x] Etapa 2: Conecta SmartFee configurável na Central (faixas de 0% a 30%, com auditoria).
+- [x] Etapa 2: contratos gerados a partir da proposta aceita, valores e taxa congelados, aceite das duas partes.
+- [ ] Etapa 2: negociação no chat (contraproposta de valor e prazo dentro da conversa).
 - [ ] Etapa 3: Conecta Pay Protegido, carteira e conciliação: espera conectar o Mercado Pago e confirmar suporte a retenção e liberação condicionada.
 - [ ] Etapa 4: Central de Evidências, dupla confirmação, Conecta Verify IA, pagamentos por etapas.
 - [ ] Etapa 5: disputas e mediação, dashboard financeiro, notificações por e-mail e push.

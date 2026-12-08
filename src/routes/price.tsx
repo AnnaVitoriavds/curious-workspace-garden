@@ -15,11 +15,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/components/conecta/session";
 import { Assistant } from "@/components/conecta/assistant";
+import { useFeeBrackets } from "@/components/conecta/use-fee-brackets";
 import {
   calculatePrice,
   initialPricing,
   money,
   hirerFee,
+  describeFeeBrackets,
   pricingSchema,
   type PricingInput,
 } from "@/lib/conecta/pricing";
@@ -40,6 +42,7 @@ function PricePage() {
   const qc = useQueryClient();
   const saveValidated = useServerFn(savePricing);
   const [values, setValues] = useState<PricingInput>(initialPricing);
+  const { brackets } = useFeeBrackets();
   const [title, setTitle] = useState("Meu próximo projeto");
   const [saving, setSaving] = useState(false);
   const parsed = pricingSchema.safeParse(values);
@@ -212,16 +215,16 @@ function PricePage() {
               </div>
               <div className="price-breakdown">
                 <div>
-                  <span>Taxa paga por quem contrata ({hirerFee(result.total).rate}%)</span>
-                  <strong>{money(hirerFee(result.total).fee)}</strong>
+                  <span>Taxa paga por quem contrata ({hirerFee(result.total, brackets).rate}%)</span>
+                  <strong>{money(hirerFee(result.total, brackets).fee)}</strong>
                 </div>
                 <div>
                   <span>Total para quem contrata</span>
-                  <strong>{money(hirerFee(result.total).hirerTotal)}</strong>
+                  <strong>{money(hirerFee(result.total, brackets).hirerTotal)}</strong>
                 </div>
               </div>
               <p className="form-note">
-                Você recebe o valor integral. A taxa é paga só por quem contrata: 5% até R$ 500, 10% até R$ 2.000, 20% até R$ 10.000 e 30% acima.
+                Você recebe o valor integral. A taxa é paga só por quem contrata: {describeFeeBrackets(brackets)}.
               </p>
               <div className="margin-comparison">
                 <div>

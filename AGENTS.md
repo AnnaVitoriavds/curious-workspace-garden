@@ -41,8 +41,9 @@ use the editor.
 - Sign-up data goes in auth metadata and the handle_new_account trigger fills profiles plus the owner-only account_details table; phone and other private data never go in public profiles.
 - Store profile photos in the private avatars bucket under the owner's folder and show them through signed URLs via PersonAvatar; the workspace blocks public buckets and only public profiles' photos are readable.
 - Mirror the onboarding intent to profiles.service_intent for display only; it never grants permissions.
-- Create and answer freelancer proposals only through the submit_proposal and respond_proposal RPCs; proposals are readable by their two parties, and accepting never creates a contract or charge.
-- Show hirer fees from proposalBreakdown in src/lib/conecta/proposals.ts; providers always see the full agreed amount.
+- Create and answer freelancer proposals only through the submit_proposal and respond_proposal RPCs; proposals are readable by their two parties, and accepting never creates a contract or charge by itself.
+- Contracts are created only by the hirer via create_contract from an accepted proposal and answered via respond_contract; amounts and fee are frozen in SQL at creation and the contract turns active only when both parties accept.
+- Hirer fee brackets live in public.fee_brackets (changed only via admin_set_fee_brackets, audited); the UI reads them with useFeeBrackets and passes them to hirerFee/proposalBreakdown, and SQL uses hirer_fee_rate, so both compute the same fee. Providers always see the full agreed amount.
 - Admin access lives in public.admin_staff (one staff_role per person) checked by require_staff in SECURITY DEFINER RPCs, which also require an aal2 (second-factor) session; client role checks only shape the menu.
 - Only the existing super_admin changes staff roles through admin_set_staff_role; super_admin is never assignable from the app, and every admin write inserts into admin_audit_logs.
 - Account suspension is enforced by restrict_suspended BEFORE INSERT triggers on user-generated tables; new user-generated tables must get the same trigger.

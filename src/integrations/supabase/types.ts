@@ -387,6 +387,106 @@ export type Database = {
           },
         ]
       }
+      contracts: {
+        Row: {
+          cancelled_at: string | null
+          cancelled_by: string | null
+          created_at: string
+          deliverables: string
+          delivery_days: number
+          fee_amount: number
+          fee_rate: number
+          hirer_accepted_at: string | null
+          hirer_id: string
+          hirer_total: number
+          id: string
+          opportunity_id: string
+          proposal_id: string
+          provider_accepted_at: string | null
+          provider_id: string
+          scope: string
+          service_amount: number
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          deliverables: string
+          delivery_days: number
+          fee_amount: number
+          fee_rate: number
+          hirer_accepted_at?: string | null
+          hirer_id: string
+          hirer_total: number
+          id?: string
+          opportunity_id: string
+          proposal_id: string
+          provider_accepted_at?: string | null
+          provider_id: string
+          scope: string
+          service_amount: number
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          cancelled_at?: string | null
+          cancelled_by?: string | null
+          created_at?: string
+          deliverables?: string
+          delivery_days?: number
+          fee_amount?: number
+          fee_rate?: number
+          hirer_accepted_at?: string | null
+          hirer_id?: string
+          hirer_total?: number
+          id?: string
+          opportunity_id?: string
+          proposal_id?: string
+          provider_accepted_at?: string | null
+          provider_id?: string
+          scope?: string
+          service_amount?: number
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contracts_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: true
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fee_brackets: {
+        Row: {
+          position: number
+          rate: number
+          up_to: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          position: number
+          rate: number
+          up_to?: number | null
+          updated_at?: string
+        }
+        Update: {
+          position?: number
+          rate?: number
+          up_to?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       match_members: {
         Row: {
           archived: boolean
@@ -1048,6 +1148,7 @@ export type Database = {
         Args: { _reason?: string; _status: string; _user: string }
         Returns: undefined
       }
+      admin_set_fee_brackets: { Args: { _brackets: Json }; Returns: undefined }
       admin_set_staff_role: {
         Args: { _role: string; _title?: string; _user: string }
         Returns: undefined
@@ -1071,6 +1172,7 @@ export type Database = {
         }
         Returns: Json
       }
+      create_contract: { Args: { _proposal: string }; Returns: string }
       detect_external_contact: { Args: { _content: string }; Returns: string }
       has_role: {
         Args: {
@@ -1079,6 +1181,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      hirer_fee_rate: { Args: { _amount: number }; Returns: number }
       pending_terms: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1094,6 +1197,10 @@ export type Database = {
       }
       require_staff: { Args: { _allowed: string[] }; Returns: string }
       reserve_ai_request: { Args: { _tool: string }; Returns: string }
+      respond_contract: {
+        Args: { _action: string; _contract: string }
+        Returns: string
+      }
       respond_proposal: {
         Args: { _action: string; _proposal: string }
         Returns: string

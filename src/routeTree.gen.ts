@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ConexoesRouteImport } from './routes/conexoes'
+import { Route as ContratosRouteImport } from './routes/contratos'
 import { Route as ConversasRouteImport } from './routes/conversas'
 import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as IaRouteImport } from './routes/ia'
@@ -27,6 +28,7 @@ import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAuditoriaRouteImport } from './routes/admin.auditoria'
 import { Route as AdminEquipeRouteImport } from './routes/admin.equipe'
 import { Route as AdminModeracaoRouteImport } from './routes/admin.moderacao'
+import { Route as AdminTaxasRouteImport } from './routes/admin.taxas'
 import { Route as AdminTermosRouteImport } from './routes/admin.termos'
 import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
 
@@ -43,6 +45,11 @@ const AdminRoute = AdminRouteImport.update({
 const ConexoesRoute = ConexoesRouteImport.update({
   id: '/conexoes',
   path: '/conexoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContratosRoute = ContratosRouteImport.update({
+  id: '/contratos',
+  path: '/contratos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConversasRoute = ConversasRouteImport.update({
@@ -120,6 +127,11 @@ const AdminModeracaoRoute = AdminModeracaoRouteImport.update({
   path: '/moderacao',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminTaxasRoute = AdminTaxasRouteImport.update({
+  id: '/taxas',
+  path: '/taxas',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminTermosRoute = AdminTermosRouteImport.update({
   id: '/termos',
   path: '/termos',
@@ -135,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/conexoes': typeof ConexoesRoute
+  '/contratos': typeof ContratosRoute
   '/conversas': typeof ConversasRoute
   '/entrar': typeof EntrarRoute
   '/ia': typeof IaRoute
@@ -149,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/admin/auditoria': typeof AdminAuditoriaRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/taxas': typeof AdminTaxasRoute
   '/admin/termos': typeof AdminTermosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/': typeof AdminIndexRoute
@@ -156,6 +170,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/conexoes': typeof ConexoesRoute
+  '/contratos': typeof ContratosRoute
   '/conversas': typeof ConversasRoute
   '/entrar': typeof EntrarRoute
   '/ia': typeof IaRoute
@@ -170,6 +185,7 @@ export interface FileRoutesByTo {
   '/admin/auditoria': typeof AdminAuditoriaRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/taxas': typeof AdminTaxasRoute
   '/admin/termos': typeof AdminTermosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin': typeof AdminIndexRoute
@@ -179,6 +195,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
   '/conexoes': typeof ConexoesRoute
+  '/contratos': typeof ContratosRoute
   '/conversas': typeof ConversasRoute
   '/entrar': typeof EntrarRoute
   '/ia': typeof IaRoute
@@ -193,6 +210,7 @@ export interface FileRoutesById {
   '/admin/auditoria': typeof AdminAuditoriaRoute
   '/admin/equipe': typeof AdminEquipeRoute
   '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/taxas': typeof AdminTaxasRoute
   '/admin/termos': typeof AdminTermosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
   '/admin/': typeof AdminIndexRoute
@@ -203,6 +221,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/conexoes'
+    | '/contratos'
     | '/conversas'
     | '/entrar'
     | '/ia'
@@ -217,6 +236,7 @@ export interface FileRouteTypes {
     | '/admin/auditoria'
     | '/admin/equipe'
     | '/admin/moderacao'
+    | '/admin/taxas'
     | '/admin/termos'
     | '/admin/usuarios'
     | '/admin/'
@@ -224,6 +244,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/conexoes'
+    | '/contratos'
     | '/conversas'
     | '/entrar'
     | '/ia'
@@ -238,6 +259,7 @@ export interface FileRouteTypes {
     | '/admin/auditoria'
     | '/admin/equipe'
     | '/admin/moderacao'
+    | '/admin/taxas'
     | '/admin/termos'
     | '/admin/usuarios'
     | '/admin'
@@ -246,6 +268,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/conexoes'
+    | '/contratos'
     | '/conversas'
     | '/entrar'
     | '/ia'
@@ -260,6 +283,7 @@ export interface FileRouteTypes {
     | '/admin/auditoria'
     | '/admin/equipe'
     | '/admin/moderacao'
+    | '/admin/taxas'
     | '/admin/termos'
     | '/admin/usuarios'
     | '/admin/'
@@ -269,6 +293,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   ConexoesRoute: typeof ConexoesRoute
+  ContratosRoute: typeof ContratosRoute
   ConversasRoute: typeof ConversasRoute
   EntrarRoute: typeof EntrarRoute
   IaRoute: typeof IaRoute
@@ -303,6 +328,13 @@ declare module '@tanstack/react-router' {
       path: '/conexoes'
       fullPath: '/conexoes'
       preLoaderRoute: typeof ConexoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contratos': {
+      id: '/contratos'
+      path: '/contratos'
+      fullPath: '/contratos'
+      preLoaderRoute: typeof ContratosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/conversas': {
@@ -410,6 +442,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminModeracaoRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/taxas': {
+      id: '/admin/taxas'
+      path: '/taxas'
+      fullPath: '/admin/taxas'
+      preLoaderRoute: typeof AdminTaxasRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/termos': {
       id: '/admin/termos'
       path: '/termos'
@@ -431,6 +470,7 @@ interface AdminRouteChildren {
   AdminAuditoriaRoute: typeof AdminAuditoriaRoute
   AdminEquipeRoute: typeof AdminEquipeRoute
   AdminModeracaoRoute: typeof AdminModeracaoRoute
+  AdminTaxasRoute: typeof AdminTaxasRoute
   AdminTermosRoute: typeof AdminTermosRoute
   AdminUsuariosRoute: typeof AdminUsuariosRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -440,6 +480,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAuditoriaRoute: AdminAuditoriaRoute,
   AdminEquipeRoute: AdminEquipeRoute,
   AdminModeracaoRoute: AdminModeracaoRoute,
+  AdminTaxasRoute: AdminTaxasRoute,
   AdminTermosRoute: AdminTermosRoute,
   AdminUsuariosRoute: AdminUsuariosRoute,
   AdminIndexRoute: AdminIndexRoute,
@@ -451,6 +492,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   ConexoesRoute: ConexoesRoute,
+  ContratosRoute: ContratosRoute,
   ConversasRoute: ConversasRoute,
   EntrarRoute: EntrarRoute,
   IaRoute: IaRoute,

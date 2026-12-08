@@ -106,8 +106,8 @@ export function ProposalForm({
       </label>
       <p className="form-note">
         Enviar propostas é gratuito. Você recebe {form.amount > 0 ? money(form.amount) : "o valor"}{" "}
-        integral; a taxa da plataforma é paga só por quem contrata. Aceitar a proposta não cria
-        contrato nem cobrança automática.
+        integral; a taxa da plataforma é paga só por quem contrata. Depois de aceita, o contrato
+        só vale com o aceite das duas partes, e nenhuma cobrança é automática.
       </p>
       <div className="flex gap-2">
         <Button variant="outline" onClick={onCancel} disabled={busy}>
