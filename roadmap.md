@@ -34,4 +34,4 @@
 ## Proposals and payments (current stage)
 - [x] Freelancer proposals on projects: send, accept, decline, withdraw; hirer sees service value + fee separately.
 - [x] Service categories for freelancer projects and services.
-- [ ] Charge the hirer through Mercado Pago (PIX, card, boleto): waits on the Mercado Pago access key.
+- [ ] Charge the hirer through Mercado Pago (PIX, card, boleto): waits on linking the Mercado Pago account through the connector.
