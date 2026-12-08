@@ -1,3 +1,4 @@
+import { BrandMark } from "@/components/conecta/brand-mark";
 import { Link, useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { PersonAvatar } from "./person-avatar";
@@ -21,6 +22,7 @@ import {
   Compass,
   MessageCircle,
   FileSignature,
+  ShieldCheck,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
@@ -29,6 +31,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Notifications } from "./notifications";
 import { useConnectionUpdates } from "./use-connections";
+import { useStaff } from "./use-staff";
 const nav = [
   { to: "/" as const, label: "Visão geral", icon: LayoutDashboard },
   { to: "/oportunidades" as const, label: "Oportunidades", icon: BriefcaseBusiness },
@@ -43,6 +46,7 @@ const nav = [
 export function Shell({ children }: { children: ReactNode }) {
   useConnectionUpdates();
   const { user, signIn } = useSession();
+  const staff = useStaff();
   const path = useLocation().pathname;
   const [mobile, setMobile] = useState(false);
   const [dark, setDark] = useState(false);
@@ -64,7 +68,8 @@ export function Shell({ children }: { children: ReactNode }) {
       return data;
     },
   });
-  if (path === "/entrar" || path === "/redefinir-senha") return <>{children}</>;
+  if (path === "/entrar" || path === "/redefinir-senha" || path.startsWith("/admin"))
+    return <>{children}</>;
   function toggleTheme() {
     setDark((v) => !v);
     document.documentElement.classList.toggle("dark");
@@ -73,9 +78,7 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="app-layout">
       <aside className={`sidebar ${mobile ? "is-open" : ""}`}>
         <Link to="/" className="brand">
-          <span className="brand-icon">
-            c<span />
-          </span>
+          <BrandMark />
           <span>
             CONECTA <b>IA</b>
           </span>
@@ -108,6 +111,14 @@ export function Shell({ children }: { children: ReactNode }) {
               </Link>
             </Button>
           ))}
+          {staff.data && (
+            <Button asChild variant="ghost" className="nav-item">
+              <Link to="/admin" onClick={() => setMobile(false)}>
+                <ShieldCheck />
+                Central de comando
+              </Link>
+            </Button>
+          )}
           <p className="nav-caption mt-7">SEU POTENCIAL, AMPLIADO</p>
           {nav.slice(6).map((n) => (
             <Button

@@ -187,13 +187,16 @@ export const sendMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(messageSchema)
   .handler(async ({ data, context }) => {
-    const { data: id, error } = await context.supabase.rpc("send_connection_message", {
+    const { data: result, error } = await context.supabase.rpc("send_protected_message", {
       _match: data.matchId,
       _content: data.content,
       _client_key: data.clientKey,
     });
     if (error) throw new Error(error.message);
-    return { id };
+    const r = (result ?? {}) as { blocked?: boolean; id?: string; reason?: string; level?: string; incidentId?: string };
+    if (r.blocked)
+      return { blocked: true as const, reason: r.reason ?? "", level: r.level ?? "", incidentId: r.incidentId ?? "" };
+    return { blocked: false as const, id: r.id ?? "" };
   });
 export const setMatchState = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

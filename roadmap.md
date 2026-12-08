@@ -38,3 +38,11 @@
 
 ## Own e-mail sign-in
 - [x] Access page with three profiles, e-mail/password login, remember me, password recovery, per-profile sign-up and redirects; Lovable sign-in removed.
+
+## Super Admin e chat protegido (briefing 10)
+- [x] Fase 1: conta master, /admin protegido com verificação em duas etapas, indicadores reais, gestão de usuários (busca, filtros, verificar, suspender, banir, reativar, redefinição de senha, CSV), equipe com cargos, auditoria.
+- [x] Fase 2 (parte): bloqueio de contato e pagamento externo em conversas, propostas e projetos de freelancer e serviços, advertências progressivas, contestação e revisão na moderação.
+- [ ] Chat: anexos, respostas, digitação, online, bloqueio de usuário e denúncias.
+- [ ] Central de negociação no chat, sala de projetos, contratos, disputas.
+- [ ] Pagamentos, carteira e taxas configuráveis: espera a conexão do Mercado Pago.
+- [ ] Academy, Conecta Score, marketing, suporte, investidores (fases 5 e 6).

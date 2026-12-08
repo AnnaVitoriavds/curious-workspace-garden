@@ -50,6 +50,20 @@
       "when": 1796729177424,
       "tag": "0006_own_email_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796731301139,
+      "tag": "0007_admin_console_and_protected_chat",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796731333003,
+      "tag": "0008_block_external_contact_in_proposals_and_projects",
+      "breakpoints": true
     }
   ]
 }

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ConexoesRouteImport } from './routes/conexoes'
 import { Route as ConversasRouteImport } from './routes/conversas'
 import { Route as EntrarRouteImport } from './routes/entrar'
@@ -20,10 +21,20 @@ import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PriceRouteImport } from './routes/price'
 import { Route as PropostasRouteImport } from './routes/propostas'
 import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminAuditoriaRouteImport } from './routes/admin.auditoria'
+import { Route as AdminEquipeRouteImport } from './routes/admin.equipe'
+import { Route as AdminModeracaoRouteImport } from './routes/admin.moderacao'
+import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ConexoesRoute = ConexoesRouteImport.update({
@@ -76,9 +87,35 @@ const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
   path: '/redefinir-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminAuditoriaRoute = AdminAuditoriaRouteImport.update({
+  id: '/auditoria',
+  path: '/auditoria',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminEquipeRoute = AdminEquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminModeracaoRoute = AdminModeracaoRouteImport.update({
+  id: '/moderacao',
+  path: '/moderacao',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => AdminRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/conexoes': typeof ConexoesRoute
   '/conversas': typeof ConversasRoute
   '/entrar': typeof EntrarRoute
@@ -89,6 +126,11 @@ export interface FileRoutesByFullPath {
   '/price': typeof PriceRoute
   '/propostas': typeof PropostasRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/admin/auditoria': typeof AdminAuditoriaRoute
+  '/admin/equipe': typeof AdminEquipeRoute
+  '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,10 +144,16 @@ export interface FileRoutesByTo {
   '/price': typeof PriceRoute
   '/propostas': typeof PropostasRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/admin/auditoria': typeof AdminAuditoriaRoute
+  '/admin/equipe': typeof AdminEquipeRoute
+  '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
+  '/admin': typeof AdminIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRouteWithChildren
   '/conexoes': typeof ConexoesRoute
   '/conversas': typeof ConversasRoute
   '/entrar': typeof EntrarRoute
@@ -116,11 +164,17 @@ export interface FileRoutesById {
   '/price': typeof PriceRoute
   '/propostas': typeof PropostasRoute
   '/redefinir-senha': typeof RedefinirSenhaRoute
+  '/admin/auditoria': typeof AdminAuditoriaRoute
+  '/admin/equipe': typeof AdminEquipeRoute
+  '/admin/moderacao': typeof AdminModeracaoRoute
+  '/admin/usuarios': typeof AdminUsuariosRoute
+  '/admin/': typeof AdminIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/admin'
     | '/conexoes'
     | '/conversas'
     | '/entrar'
@@ -131,6 +185,11 @@ export interface FileRouteTypes {
     | '/price'
     | '/propostas'
     | '/redefinir-senha'
+    | '/admin/auditoria'
+    | '/admin/equipe'
+    | '/admin/moderacao'
+    | '/admin/usuarios'
+    | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,9 +203,15 @@ export interface FileRouteTypes {
     | '/price'
     | '/propostas'
     | '/redefinir-senha'
+    | '/admin/auditoria'
+    | '/admin/equipe'
+    | '/admin/moderacao'
+    | '/admin/usuarios'
+    | '/admin'
   id:
     | '__root__'
     | '/'
+    | '/admin'
     | '/conexoes'
     | '/conversas'
     | '/entrar'
@@ -157,10 +222,16 @@ export interface FileRouteTypes {
     | '/price'
     | '/propostas'
     | '/redefinir-senha'
+    | '/admin/auditoria'
+    | '/admin/equipe'
+    | '/admin/moderacao'
+    | '/admin/usuarios'
+    | '/admin/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRouteWithChildren
   ConexoesRoute: typeof ConexoesRoute
   ConversasRoute: typeof ConversasRoute
   EntrarRoute: typeof EntrarRoute
@@ -180,6 +251,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/conexoes': {
@@ -252,11 +330,65 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RedefinirSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/auditoria': {
+      id: '/admin/auditoria'
+      path: '/auditoria'
+      fullPath: '/admin/auditoria'
+      preLoaderRoute: typeof AdminAuditoriaRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/equipe': {
+      id: '/admin/equipe'
+      path: '/equipe'
+      fullPath: '/admin/equipe'
+      preLoaderRoute: typeof AdminEquipeRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/moderacao': {
+      id: '/admin/moderacao'
+      path: '/moderacao'
+      fullPath: '/admin/moderacao'
+      preLoaderRoute: typeof AdminModeracaoRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/usuarios': {
+      id: '/admin/usuarios'
+      path: '/usuarios'
+      fullPath: '/admin/usuarios'
+      preLoaderRoute: typeof AdminUsuariosRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
+interface AdminRouteChildren {
+  AdminAuditoriaRoute: typeof AdminAuditoriaRoute
+  AdminEquipeRoute: typeof AdminEquipeRoute
+  AdminModeracaoRoute: typeof AdminModeracaoRoute
+  AdminUsuariosRoute: typeof AdminUsuariosRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminAuditoriaRoute: AdminAuditoriaRoute,
+  AdminEquipeRoute: AdminEquipeRoute,
+  AdminModeracaoRoute: AdminModeracaoRoute,
+  AdminUsuariosRoute: AdminUsuariosRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRouteWithChildren,
   ConexoesRoute: ConexoesRoute,
   ConversasRoute: ConversasRoute,
   EntrarRoute: EntrarRoute,

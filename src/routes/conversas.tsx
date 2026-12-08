@@ -39,6 +39,12 @@ import { messageSchema, modeLabel, type ConnectionMode } from "@/lib/conecta/con
 import { pageHead } from "@/lib/conecta/meta";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import {
+  isProtectedMode,
+  moderationReasonLabel,
+  protectedNegotiationMessage,
+  warningLevelLabel,
+} from "@/lib/conecta/admin";
 export const Route = createFileRoute("/conversas")({
   head: () =>
     pageHead(
@@ -249,6 +255,13 @@ function ChatThread({
   const close = useServerFn(closeMatch);
   const [content, setContent] = useState("");
   const [busy, setBusy] = useState(false);
+  const [blocked, setBlocked] = useState<{
+    reason: string;
+    level: string;
+    incidentId: string;
+  } | null>(null);
+  const [appeal, setAppeal] = useState("");
+  const [appealing, setAppealing] = useState(false);
   const [connected, setConnected] = useState(true);
   const pendingKey = useRef<string | undefined>(undefined);
   const bottom = useRef<HTMLDivElement>(null);
@@ -337,7 +350,13 @@ function ChatThread({
     pendingKey.current = key;
     setBusy(true);
     try {
-      await send({ data: parsed.data });
+      const result = await send({ data: parsed.data });
+      if (result.blocked) {
+        setBlocked({ reason: result.reason, level: result.level, incidentId: result.incidentId });
+        setAppeal("");
+        return;
+      }
+      setBlocked(null);
       setContent("");
       pendingKey.current = undefined;
       await query.refetch();
@@ -349,6 +368,26 @@ function ChatThread({
     } finally {
       setBusy(false);
     }
+  }
+  async function sendAppeal() {
+    if (!blocked || appealing) return;
+    const text = appeal.trim();
+    if (text.length < 10) {
+      toast.error("Explique em pelo menos 10 caracteres por que o bloqueio está incorreto.");
+      return;
+    }
+    setAppealing(true);
+    const { error } = await supabase.rpc("appeal_moderation_incident", {
+      _incident: blocked.incidentId,
+      _text: text,
+    });
+    setAppealing(false);
+    if (error) {
+      toast.error(error.message || "Não foi possível enviar a contestação.");
+      return;
+    }
+    toast.success("Contestação enviada. A moderação vai analisar.");
+    setBlocked(null);
   }
   async function archive() {
     try {
@@ -427,6 +466,13 @@ function ChatThread({
             : "Deu match! Uma boa conversa é o próximo passo."}
         </span>
       </div>
+      {isProtectedMode(latest?.match.mode) && (
+        <p className="chat-protection-note">
+          <ShieldCheck size={14} />
+          Contratação protegida: mensagens com telefone, e-mail, redes sociais, links externos ou
+          pagamento fora da plataforma são bloqueadas automaticamente.
+        </p>
+      )}
       {!connected && (
         <div className="chat-offline">
           <p>A atualização ao vivo foi interrompida.</p>
@@ -485,6 +531,38 @@ function ChatThread({
         )}
         <div ref={bottom} />
       </div>
+      {blocked && (
+        <div className="chat-blocked" role="alert">
+          <strong>{protectedNegotiationMessage}</strong>
+          <p>
+            Motivo: {moderationReasonLabel[blocked.reason] ?? "Contato externo"} ·{" "}
+            {warningLevelLabel[blocked.level] ?? "Orientação"}.{" "}
+            {blocked.level === "orientacao"
+              ? "Esta é uma orientação. Ajuste o texto e continue por aqui."
+              : blocked.level === "advertencia"
+                ? "Esta é uma advertência formal. Novas tentativas serão analisadas pela moderação."
+                : "Sua conta foi encaminhada para análise da moderação. Nenhuma punição é aplicada sem revisão humana."}
+          </p>
+          <details>
+            <summary>O bloqueio está errado? Contestar</summary>
+            <textarea
+              value={appeal}
+              maxLength={1000}
+              onChange={(e) => setAppeal(e.target.value)}
+              placeholder="Explique o que você quis enviar"
+              aria-label="Contestação do bloqueio"
+            />
+            <div className="flex gap-2">
+              <Button size="sm" disabled={appealing} onClick={sendAppeal}>
+                {appealing ? "Enviando…" : "Enviar contestação"}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={() => setBlocked(null)}>
+                Fechar
+              </Button>
+            </div>
+          </details>
+        </div>
+      )}
       {latest?.match.status === "closed" ? (
         <div className="chat-closed">
           <XCircle size={16} />

@@ -163,7 +163,9 @@ function Marketplace() {
     });
     setBusy(false);
     if (error) {
-      toast.error("Não foi possível publicar.");
+      toast.error(
+        error.message.startsWith("Para sua segurança") ? error.message : "Não foi possível publicar.",
+      );
       return;
     }
     setPublish(false);

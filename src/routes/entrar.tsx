@@ -1,3 +1,5 @@
+import { BrandMark } from "@/components/conecta/brand-mark";
+import { useStaff } from "@/components/conecta/use-staff";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { z } from "zod";
@@ -97,23 +99,27 @@ function AccessPage() {
   const go = (next: { perfil?: ServiceIntent; modo?: "login" | "cadastro" | "recuperar" }) =>
     void navigate({ to: "/entrar", search: next });
 
+  const staff = useStaff();
   useEffect(() => {
-    if (loading || !user) return;
+    if (loading || !user || staff.isLoading) return;
+    if (staff.data) {
+      // Staff go straight to the command center, which asks for the second factor.
+      void navigate({ to: "/admin", replace: true });
+      return;
+    }
     const intent = serviceIntent(user.user_metadata["service_intent"]);
     if (!intent) return; // the objective dialog asks first, then this redirects
     void navigate({
       ...(search.boas_vindas ? signupDestination(intent) : loginDestination(intent)),
       replace: true,
     });
-  }, [user, loading, search.boas_vindas, navigate]);
+  }, [user, loading, staff.isLoading, staff.data, search.boas_vindas, navigate]);
 
   return (
     <div className="auth-page">
       <aside className="auth-aside">
         <Link to="/" className="brand">
-          <span className="brand-icon">
-            c<span />
-          </span>
+          <BrandMark />
           <span>
             CONECTA <b>IA</b>
           </span>

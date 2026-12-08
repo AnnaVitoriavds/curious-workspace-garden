@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { BrandMark } from "./brand-mark";
 import { ServiceIntentPicker } from "./service-intent-picker";
 import { serviceIntent, pendingIntentKey, type ServiceIntent } from "@/lib/conecta/service-intent";
 import { enforceRememberChoice } from "@/lib/conecta/remember";
@@ -97,7 +98,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         onOpenChange={setOpen}
       >
         <DialogContent className="max-w-sm">
-          <div className="brand-icon mx-auto mb-2">c</div>
+          <div className="mx-auto mb-2"><BrandMark size={48} /></div>
           <DialogTitle className="text-center text-xl">
             Qual é seu objetivo?
           </DialogTitle>

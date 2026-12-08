@@ -43,3 +43,8 @@ use the editor.
 - Mirror the onboarding intent to profiles.service_intent for display only; it never grants permissions.
 - Create and answer freelancer proposals only through the submit_proposal and respond_proposal RPCs; proposals are readable by their two parties, and accepting never creates a contract or charge.
 - Show hirer fees from proposalBreakdown in src/lib/conecta/proposals.ts; providers always see the full agreed amount.
+- Admin access lives in public.admin_staff (one staff_role per person) checked by require_staff in SECURITY DEFINER RPCs, which also require an aal2 (second-factor) session; client role checks only shape the menu.
+- Only the existing super_admin changes staff roles through admin_set_staff_role; super_admin is never assignable from the app, and every admin write inserts into admin_audit_logs.
+- Account suspension is enforced by restrict_suspended BEFORE INSERT triggers on user-generated tables; new user-generated tables must get the same trigger.
+- Chat messages go through send_protected_message (send_connection_message is not executable by clients); detect_external_contact in SQL is the single contact/payment detector, also enforced by triggers on freelancer/service proposals and projects.
+- The admin console is its own /admin layout outside the Conecta Shell, with its own sidebar and dark theme.

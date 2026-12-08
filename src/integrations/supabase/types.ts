@@ -65,6 +65,103 @@ export type Database = {
           },
         ]
       }
+      account_status: {
+        Row: {
+          reason: string
+          status: string
+          updated_at: string
+          updated_by: string | null
+          user_id: string
+          verification: string
+        }
+        ComputedFields: never
+        Insert: {
+          reason?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id: string
+          verification?: string
+        }
+        Update: {
+          reason?: string
+          status?: string
+          updated_at?: string
+          updated_by?: string | null
+          user_id?: string
+          verification?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_status_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admin_audit_logs: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          details: NonNullable<Json>
+          id: string
+          target_user: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_user?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          details?: NonNullable<Json>
+          id?: string
+          target_user?: string | null
+        }
+        Relationships: []
+      }
+      admin_staff: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          job_title: string
+          staff_role: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          job_title?: string
+          staff_role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          job_title?: string
+          staff_role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_staff_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_conversations: {
         Row: {
           created_at: string
@@ -341,6 +438,63 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      moderation_incidents: {
+        Row: {
+          appeal: string
+          client_key: string | null
+          content: string
+          created_at: string
+          decision_note: string
+          id: string
+          match_id: string | null
+          reason: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          user_id: string
+          warning_level: string
+        }
+        ComputedFields: never
+        Insert: {
+          appeal?: string
+          client_key?: string | null
+          content: string
+          created_at?: string
+          decision_note?: string
+          id?: string
+          match_id?: string | null
+          reason: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id: string
+          warning_level: string
+        }
+        Update: {
+          appeal?: string
+          client_key?: string | null
+          content?: string
+          created_at?: string
+          decision_note?: string
+          id?: string
+          match_id?: string | null
+          reason?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          user_id?: string
+          warning_level?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "moderation_incidents_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "professional_matches"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       opportunities: {
         Row: {
@@ -648,6 +802,92 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_audit_log: {
+        Args: { _limit?: number }
+        Returns: {
+          action: string
+          actor_name: string
+          created_at: string
+          details: Json
+          id: string
+          target_name: string
+        }[]
+      }
+      admin_list_incidents: {
+        Args: { _status?: string }
+        Returns: {
+          appeal: string
+          content: string
+          created_at: string
+          decision_note: string
+          id: string
+          mode: string
+          reason: string
+          status: string
+          user_id: string
+          user_incidents: number
+          user_name: string
+          warning_level: string
+        }[]
+      }
+      admin_list_staff: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          email: string
+          job_title: string
+          name: string
+          staff_role: string
+          user_id: string
+        }[]
+      }
+      admin_list_users: {
+        Args: {
+          _intent?: string
+          _limit?: number
+          _offset?: number
+          _search?: string
+          _status?: string
+        }
+        Returns: {
+          created_at: string
+          email: string
+          id: string
+          is_public: boolean
+          last_sign_in_at: string
+          location: string
+          name: string
+          service_intent: string
+          staff_role: string
+          status: string
+          title: string
+          total: number
+          verification: string
+        }[]
+      }
+      admin_log_access: { Args: Record<PropertyKey, never>; Returns: undefined }
+      admin_log_password_reset: { Args: { _user: string }; Returns: undefined }
+      admin_overview: { Args: { _days?: number }; Returns: Json }
+      admin_review_incident: {
+        Args: { _decision: string; _incident: string; _note?: string }
+        Returns: undefined
+      }
+      admin_set_account_status: {
+        Args: { _reason?: string; _status: string; _user: string }
+        Returns: undefined
+      }
+      admin_set_staff_role: {
+        Args: { _role: string; _title?: string; _user: string }
+        Returns: undefined
+      }
+      admin_set_verification: {
+        Args: { _user: string; _verified: boolean }
+        Returns: undefined
+      }
+      appeal_moderation_incident: {
+        Args: { _incident: string; _text: string }
+        Returns: undefined
+      }
       close_connection: { Args: { _match: string }; Returns: undefined }
       connect_professional: {
         Args: {
@@ -658,6 +898,7 @@ export type Database = {
         }
         Returns: Json
       }
+      detect_external_contact: { Args: { _content: string }; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -665,6 +906,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      require_staff: { Args: { _allowed: string[] }; Returns: string }
       reserve_ai_request: { Args: { _tool: string }; Returns: string }
       respond_proposal: {
         Args: { _action: string; _proposal: string }
@@ -673,6 +915,10 @@ export type Database = {
       send_connection_message: {
         Args: { _client_key: string; _content: string; _match: string }
         Returns: string
+      }
+      send_protected_message: {
+        Args: { _client_key: string; _content: string; _match: string }
+        Returns: Json
       }
       set_connection_state: {
         Args: { _archived?: boolean; _match: string; _read_seq?: number }
