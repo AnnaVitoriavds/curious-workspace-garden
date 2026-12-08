@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ConexoesRouteImport } from './routes/conexoes'
 import { Route as ConversasRouteImport } from './routes/conversas'
+import { Route as EntrarRouteImport } from './routes/entrar'
 import { Route as IaRouteImport } from './routes/ia'
 import { Route as MatchRouteImport } from './routes/match'
 import { Route as OportunidadesRouteImport } from './routes/oportunidades'
 import { Route as PerfilRouteImport } from './routes/perfil'
 import { Route as PriceRouteImport } from './routes/price'
 import { Route as PropostasRouteImport } from './routes/propostas'
+import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,6 +34,11 @@ const ConexoesRoute = ConexoesRouteImport.update({
 const ConversasRoute = ConversasRouteImport.update({
   id: '/conversas',
   path: '/conversas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EntrarRoute = EntrarRouteImport.update({
+  id: '/entrar',
+  path: '/entrar',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IaRoute = IaRouteImport.update({
@@ -64,40 +71,51 @@ const PropostasRoute = PropostasRouteImport.update({
   path: '/propostas',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
+  id: '/redefinir-senha',
+  path: '/redefinir-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/conexoes': typeof ConexoesRoute
   '/conversas': typeof ConversasRoute
+  '/entrar': typeof EntrarRoute
   '/ia': typeof IaRoute
   '/match': typeof MatchRoute
   '/oportunidades': typeof OportunidadesRoute
   '/perfil': typeof PerfilRoute
   '/price': typeof PriceRoute
   '/propostas': typeof PropostasRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/conexoes': typeof ConexoesRoute
   '/conversas': typeof ConversasRoute
+  '/entrar': typeof EntrarRoute
   '/ia': typeof IaRoute
   '/match': typeof MatchRoute
   '/oportunidades': typeof OportunidadesRoute
   '/perfil': typeof PerfilRoute
   '/price': typeof PriceRoute
   '/propostas': typeof PropostasRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/conexoes': typeof ConexoesRoute
   '/conversas': typeof ConversasRoute
+  '/entrar': typeof EntrarRoute
   '/ia': typeof IaRoute
   '/match': typeof MatchRoute
   '/oportunidades': typeof OportunidadesRoute
   '/perfil': typeof PerfilRoute
   '/price': typeof PriceRoute
   '/propostas': typeof PropostasRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,46 +123,54 @@ export interface FileRouteTypes {
     | '/'
     | '/conexoes'
     | '/conversas'
+    | '/entrar'
     | '/ia'
     | '/match'
     | '/oportunidades'
     | '/perfil'
     | '/price'
     | '/propostas'
+    | '/redefinir-senha'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/conexoes'
     | '/conversas'
+    | '/entrar'
     | '/ia'
     | '/match'
     | '/oportunidades'
     | '/perfil'
     | '/price'
     | '/propostas'
+    | '/redefinir-senha'
   id:
     | '__root__'
     | '/'
     | '/conexoes'
     | '/conversas'
+    | '/entrar'
     | '/ia'
     | '/match'
     | '/oportunidades'
     | '/perfil'
     | '/price'
     | '/propostas'
+    | '/redefinir-senha'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ConexoesRoute: typeof ConexoesRoute
   ConversasRoute: typeof ConversasRoute
+  EntrarRoute: typeof EntrarRoute
   IaRoute: typeof IaRoute
   MatchRoute: typeof MatchRoute
   OportunidadesRoute: typeof OportunidadesRoute
   PerfilRoute: typeof PerfilRoute
   PriceRoute: typeof PriceRoute
   PropostasRoute: typeof PropostasRoute
+  RedefinirSenhaRoute: typeof RedefinirSenhaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -168,6 +194,13 @@ declare module '@tanstack/react-router' {
       path: '/conversas'
       fullPath: '/conversas'
       preLoaderRoute: typeof ConversasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/entrar': {
+      id: '/entrar'
+      path: '/entrar'
+      fullPath: '/entrar'
+      preLoaderRoute: typeof EntrarRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ia': {
@@ -212,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PropostasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/redefinir-senha': {
+      id: '/redefinir-senha'
+      path: '/redefinir-senha'
+      fullPath: '/redefinir-senha'
+      preLoaderRoute: typeof RedefinirSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -219,12 +259,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ConexoesRoute: ConexoesRoute,
   ConversasRoute: ConversasRoute,
+  EntrarRoute: EntrarRoute,
   IaRoute: IaRoute,
   MatchRoute: MatchRoute,
   OportunidadesRoute: OportunidadesRoute,
   PerfilRoute: PerfilRoute,
   PriceRoute: PriceRoute,
   PropostasRoute: PropostasRoute,
+  RedefinirSenhaRoute: RedefinirSenhaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

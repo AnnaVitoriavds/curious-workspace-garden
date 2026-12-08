@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_details: {
+        Row: {
+          city: string
+          company_name: string
+          created_at: string
+          experience_level: string | null
+          hirer_type: string | null
+          phone: string
+          state: string
+          terms_accepted_at: string | null
+          updated_at: string
+          user_id: string
+          work_mode: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          city?: string
+          company_name?: string
+          created_at?: string
+          experience_level?: string | null
+          hirer_type?: string | null
+          phone?: string
+          state?: string
+          terms_accepted_at?: string | null
+          updated_at?: string
+          user_id: string
+          work_mode?: string | null
+        }
+        Update: {
+          city?: string
+          company_name?: string
+          created_at?: string
+          experience_level?: string | null
+          hirer_type?: string | null
+          phone?: string
+          state?: string
+          terms_accepted_at?: string | null
+          updated_at?: string
+          user_id?: string
+          work_mode?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_details_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ai_conversations: {
         Row: {
           created_at: string

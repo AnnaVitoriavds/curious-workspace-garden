@@ -64,6 +64,7 @@ export function Shell({ children }: { children: ReactNode }) {
       return data;
     },
   });
+  if (path === "/entrar" || path === "/redefinir-senha") return <>{children}</>;
   function toggleTheme() {
     setDark((v) => !v);
     document.documentElement.classList.toggle("dark");

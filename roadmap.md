@@ -35,3 +35,6 @@
 - [x] Freelancer proposals on projects: send, accept, decline, withdraw; hirer sees service value + fee separately.
 - [x] Service categories for freelancer projects and services.
 - [ ] Charge the hirer through Mercado Pago (PIX, card, boleto): waits on linking the Mercado Pago account through the connector.
+
+## Own e-mail sign-in
+- [x] Access page with three profiles, e-mail/password login, remember me, password recovery, per-profile sign-up and redirects; Lovable sign-in removed.

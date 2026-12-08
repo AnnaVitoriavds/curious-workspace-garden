@@ -19,5 +19,6 @@ export function avatarPathFor(userId: string, type: string, stamp: number): stri
 export function intentLabel(value: string | null | undefined): string | null {
   if (value === "provide") return "Prestador de serviço";
   if (value === "hire") return "Contratante";
+  if (value === "job") return "Busca emprego";
   return null;
 }
