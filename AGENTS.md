@@ -61,3 +61,4 @@ use the editor.
 - The home screen renders one dashboard per objective (src/components/conecta/dashboards.tsx) from useDashboard's real counts; values the platform cannot yet confirm (payments, scores) are labelled, never estimated.
 
 - Signed-out visitors on / see the standalone landing (src/components/conecta/landing.tsx) without the Shell; the app shell appears only after sign-in, so marketing and app stay visually separate.
+- Hirer fees are charged with Mercado Pago Checkout Pro (gateway helper in src/lib/conecta/payments.server.ts); contract_payments are written server-side only, confirmed by webhook and return-page check, never URL params.

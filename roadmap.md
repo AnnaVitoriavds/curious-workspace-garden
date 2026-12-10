@@ -44,7 +44,7 @@
 - [x] Fase 2 (parte): bloqueio de contato e pagamento externo em conversas, propostas e projetos de freelancer e serviços, advertências progressivas, contestação e revisão na moderação.
 - [ ] Chat: anexos, respostas, digitação, online, bloqueio de usuário e denúncias.
 - [ ] Central de negociação no chat, sala de projetos, contratos, disputas.
-- [ ] Pagamentos, carteira e taxas configuráveis: espera a conexão do Mercado Pago.
+- Carteira financeira (Mercado Pago já conectado; taxa do contrato já é cobrada)
 - [ ] Academy, Conecta Score, marketing, suporte, investidores (fases 5 e 6).
 
 ## Regional e vitrine (briefing 13)
@@ -60,7 +60,7 @@
 - [x] Etapa 2: Conecta SmartFee configurável na Central (faixas de 0% a 30%, com auditoria).
 - [x] Etapa 2: contratos gerados a partir da proposta aceita, valores e taxa congelados, aceite das duas partes.
 - [ ] Etapa 2: negociação no chat (contraproposta de valor e prazo dentro da conversa).
-- [ ] Etapa 3: Conecta Pay Protegido, carteira e conciliação: espera conectar o Mercado Pago e confirmar suporte a retenção e liberação condicionada.
+- Carteira financeira (Mercado Pago já conectado; taxa do contrato já é cobrada)
 - [ ] Etapa 4: Central de Evidências, dupla confirmação, Conecta Verify IA, pagamentos por etapas.
 - [ ] Etapa 5: disputas e mediação, dashboard financeiro, notificações por e-mail e push.
 - [ ] Regras comerciais de contratação de emprego configuráveis pela Super Administradora.
@@ -77,5 +77,5 @@
 - [ ] Perfil profissional com capa e galeria; visualizar como contratante.
 - [ ] Marketplace de profissionais com filtros laterais, lista/cards e favoritos.
 - [ ] Central de notificações por categoria.
-- [ ] Sala de projetos, carteira financeira (espera o Mercado Pago), Academy em formato streaming, gamificação, Kanban e calendário.
+- Carteira financeira (Mercado Pago já conectado; taxa do contrato já é cobrada)
 - [ ] Redesenho da Central de comando.

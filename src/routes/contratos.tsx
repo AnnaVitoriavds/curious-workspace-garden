@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { startFeeCheckout, checkFeePayment } from "@/lib/conecta/payments.functions";
 import { z } from "zod";
 import { FileSignature, Check, X, Clock, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -17,7 +19,7 @@ import {
 } from "@/lib/conecta/contracts";
 
 export const Route = createFileRoute("/contratos")({
-  validateSearch: z.object({ id: z.string().optional() }),
+  validateSearch: z.object({ id: z.string().optional(), pagamento: z.string().optional() }),
   head: () =>
     pageHead(
       "Contratos",
@@ -28,7 +30,46 @@ export const Route = createFileRoute("/contratos")({
 
 function Contracts() {
   const { user, signIn } = useSession();
-  const { id: focus } = Route.useSearch();
+  const { id: focus, pagamento } = Route.useSearch();
+  const startCheckout = useServerFn(startFeeCheckout);
+  const checkPayment = useServerFn(checkFeePayment);
+  const payments = useQuery({
+    queryKey: ["contract-payments", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data: rows, error } = await supabase.from("contract_payments").select("contract_id,status,paid_at");
+      if (error) throw error;
+      return new Map((rows ?? []).map((r) => [r.contract_id, r]));
+    },
+  });
+  useEffect(() => {
+    if (!user || !focus || pagamento !== "retorno") return;
+    void checkPayment({ data: { contractId: focus } }).then((r) => {
+      if (r.status === "paid") toast.success("Pagamento da taxa confirmado.");
+      else toast.message("Ainda não recebemos a confirmação do pagamento. Use “Já paguei” em instantes.");
+      void qc.invalidateQueries({ queryKey: ["contract-payments"] });
+    });
+  }, [user, focus, pagamento]);
+
+  async function pay(id: string) {
+    setBusy(id);
+    try {
+      const { url } = await startCheckout({ data: { contractId: id, origin: window.location.origin } });
+      window.location.href = url;
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
+      setBusy(null);
+    }
+  }
+
+  async function verify(id: string) {
+    setBusy(id);
+    try {
+      const r = await checkPayment({ data: { contractId: id } });
+      toast[r.status === "paid" ? "success" : "message"](r.status === "paid" ? "Pagamento confirmado." : "Pagamento ainda não confirmado.");
+      void qc.invalidateQueries({ queryKey: ["contract-payments"] });
+    } finally { setBusy(null); }
+  }
   const qc = useQueryClient();
   const [busy, setBusy] = useState<string | null>(null);
   const { data, isLoading, error } = useQuery({
@@ -183,8 +224,28 @@ function Contracts() {
                   {isHirer
                     ? "Os valores foram congelados quando o contrato foi gerado e não mudam se as faixas de taxa forem alteradas. "
                     : "Você recebe o valor do serviço integral; a taxa é paga só por quem contrata. "}
-                  O pagamento protegido ainda está em implantação: nenhuma cobrança é feita agora.
+                  {status === "active"
+                    ? "A taxa é paga pelo Mercado Pago (Pix, cartão ou boleto)."
+                    : "A cobrança da taxa só fica disponível quando o contrato estiver ativo."}
                 </p>
+                {status === "active" && isHirer && Number(c.fee_amount) > 0 && (() => {
+                  const pay_ = payments.data?.get(c.id);
+                  if (pay_?.status === "paid")
+                    return <p className="text-sm font-semibold text-primary"><ShieldCheck size={14} className="inline" /> Taxa paga{pay_.paid_at ? ` em ${dateTime(pay_.paid_at)}` : ""}.</p>;
+                  return (
+                    <div className="flex flex-wrap gap-2">
+                      <Button className="flex-1" disabled={busy === c.id} onClick={() => void pay(c.id)}>
+                        Pagar taxa de {money(Number(c.fee_amount))}
+                      </Button>
+                      {pay_ && (
+                        <Button variant="outline" disabled={busy === c.id} onClick={() => void verify(c.id)}>Já paguei</Button>
+                      )}
+                    </div>
+                  );
+                })()}
+                {status === "active" && !isHirer && payments.data?.get(c.id)?.status === "paid" && (
+                  <p className="text-sm">A taxa de intermediação já foi paga por quem contratou.</p>
+                )}
                 {status === "pending" && (
                   <div className="flex flex-wrap gap-2">
                     {mine && (
