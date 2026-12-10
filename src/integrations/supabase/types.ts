@@ -661,6 +661,13 @@ export type Database = {
           description: string
           details: NonNullable<Json>
           id: string
+          job_benefits: string | null
+          job_contract_type: string | null
+          job_fee_amount: number | null
+          job_fee_rate: number | null
+          job_hours: string | null
+          job_requirements: string | null
+          job_salary: number | null
           location: string
           owner_id: string
           service_category: string | null
@@ -679,6 +686,13 @@ export type Database = {
           description: string
           details?: NonNullable<Json>
           id?: string
+          job_benefits?: string | null
+          job_contract_type?: string | null
+          job_fee_amount?: number | null
+          job_fee_rate?: number | null
+          job_hours?: string | null
+          job_requirements?: string | null
+          job_salary?: number | null
           location?: string
           owner_id: string
           service_category?: string | null
@@ -696,6 +710,13 @@ export type Database = {
           description?: string
           details?: NonNullable<Json>
           id?: string
+          job_benefits?: string | null
+          job_contract_type?: string | null
+          job_fee_amount?: number | null
+          job_fee_rate?: number | null
+          job_hours?: string | null
+          job_requirements?: string | null
+          job_salary?: number | null
           location?: string
           owner_id?: string
           service_category?: string | null
@@ -1104,6 +1125,20 @@ export type Database = {
           target_name: string
         }[]
       }
+      admin_finance_report: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount: number
+          contract_id: string
+          contract_title: string
+          created_at: string
+          hirer_name: string
+          mp_payment_id: string
+          paid_at: string
+          payment_id: string
+          status: string
+        }[]
+      }
       admin_list_incidents: {
         Args: { _status?: string }
         Returns: {
@@ -1236,6 +1271,7 @@ export type Database = {
         Returns: boolean
       }
       hirer_fee_rate: { Args: { _amount: number }; Returns: number }
+      job_fee_rate: { Args: { _salary: number }; Returns: number }
       pending_terms: {
         Args: Record<PropertyKey, never>
         Returns: {

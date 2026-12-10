@@ -31,7 +31,7 @@ export function staffRole(value: unknown): StaffRole | null {
     : null;
 }
 
-export type AdminSection = "overview" | "users" | "moderation" | "audit" | "team" | "terms" | "fees";
+export type AdminSection = "overview" | "users" | "moderation" | "audit" | "team" | "terms" | "fees" | "finance";
 
 // Mirrors the allow-lists passed to require_staff in each admin database function.
 const sectionRoles: Record<AdminSection, readonly StaffRole[]> = {
@@ -42,6 +42,7 @@ const sectionRoles: Record<AdminSection, readonly StaffRole[]> = {
   team: ["admin"],
   terms: ["admin"],
   fees: ["admin", "financeiro"],
+  finance: ["admin", "financeiro"],
 };
 
 export function canOpen(role: StaffRole | null, section: AdminSection): boolean {
@@ -61,6 +62,7 @@ export const moderationReasonLabel: Record<string, string> = {
   phone: "Telefone ou número de contato",
   payment: "Pagamento ou negociação fora da plataforma",
   channel: "Contato por outro aplicativo",
+  social: "Menção a rede social",
 };
 
 export const warningLevelLabel: Record<string, string> = {

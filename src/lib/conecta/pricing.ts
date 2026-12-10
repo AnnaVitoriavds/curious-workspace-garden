@@ -89,3 +89,8 @@ export function feeBracketErrors(brackets: FeeBracket[]): string[] {
   });
   return errors;
 }
+
+/** Hiring fee for job vacancies: share of the first monthly salary, by salary bracket (owner rule). */
+export function jobFeeRate(salary: number) {
+  return salary <= 2000 ? 20 : salary <= 5000 ? 30 : 40;
+}

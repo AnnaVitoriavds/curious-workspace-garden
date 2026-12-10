@@ -18,12 +18,13 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { RegionSelect } from "@/components/conecta/region-select";
-import { inCity } from "@/lib/conecta/regions";
+import { inCity, distanceToLocation, nearestCity } from "@/lib/conecta/regions";
+import { LocateFixed } from "lucide-react";
 import { serviceIntent } from "@/lib/conecta/service-intent";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { publicOptions } from "@/lib/conecta/data.functions";
 import { pageHead } from "@/lib/conecta/meta";
-import { money } from "@/lib/conecta/pricing";
+import { money, jobFeeRate } from "@/lib/conecta/pricing";
 import { useSession } from "@/components/conecta/session";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -95,6 +96,27 @@ function Marketplace() {
   });
   const [skills, setSkills] = useState("");
   const [city, setCity] = useState("");
+  const [here, setHere] = useState<{ point: [number, number]; city: string } | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [job, setJob] = useState({ contract: "CLT", hours: "", benefits: "", requirements: "" });
+  function locate() {
+    if (here) { setHere(null); return; }
+    if (!("geolocation" in navigator)) { toast.error("Seu navegador não permite localização."); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const point: [number, number] = [pos.coords.latitude, pos.coords.longitude];
+        const near = nearestCity(point);
+        setLocating(false);
+        if (!near || near.km > 150) { toast.message("Você parece estar fora do DF e Entorno. Mostrando todas as regiões."); return; }
+        setHere({ point, city: `${near.name} - ${near.uf}` });
+        setCity("");
+        toast.success(`Mostrando primeiro o que está perto de ${near.name}.`);
+      },
+      () => { setLocating(false); toast.error("Não foi possível pegar sua localização. Verifique a permissão do navegador."); },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 },
+    );
+  }
   // Publishing is a hirer feature; providers and job seekers showcase work in their profile.
   const canPublish = !user || serviceIntent(user.user_metadata["service_intent"]) === "hire";
   const filtered = data.opportunities.filter(
@@ -106,6 +128,9 @@ function Marketplace() {
         .toLocaleLowerCase()
         .includes(q.toLocaleLowerCase()),
   );
+  const distOf = (loc: string) => (here ? distanceToLocation(here.point, loc) : null);
+  if (here)
+    filtered.sort((a, b) => (distOf(a.location) ?? 9999) - (distOf(b.location) ?? 9999));
   async function expressInterest(action: "interest" | "super") {
     if (!user) {
       signIn();
@@ -150,6 +175,12 @@ function Marketplace() {
       signIn();
       return;
     }
+    if (form.category === "empregos") {
+      if (!(form.budget > 0) || job.hours.trim().length < 3 || job.requirements.trim().length < 10) {
+        toast.error("Informe salário, jornada e requisitos da vaga (ao menos 10 caracteres).");
+        return;
+      }
+    }
     const p = formSchema.safeParse({
       ...form,
       service_category: form.category === "empregos" ? null : form.service_category,
@@ -169,15 +200,25 @@ function Marketplace() {
         .map((s) => s.trim().slice(0, 80))
         .filter(Boolean)
         .slice(0, 30),
+      ...(p.data.category === "empregos"
+        ? {
+            job_salary: p.data.budget,
+            job_contract_type: job.contract,
+            job_hours: job.hours.trim().slice(0, 200),
+            job_benefits: job.benefits.trim().slice(0, 2000) || null,
+            job_requirements: job.requirements.trim().slice(0, 3000),
+          }
+        : {}),
     });
     setBusy(false);
     if (error) {
       toast.error(
-        error.message.startsWith("Para sua segurança") ? error.message : "Não foi possível publicar.",
+        error.message.startsWith("Para sua segurança") || error.message.startsWith("Informe") || error.message.startsWith("Descreva") ? error.message : "Não foi possível publicar.",
       );
       return;
     }
     setPublish(false);
+    setJob({ contract: "CLT", hours: "", benefits: "", requirements: "" });
     setMode(form.category);
     setForm({
       title: "",
@@ -222,8 +263,11 @@ function Marketplace() {
       <div className="market-toolbar">
         <label className="field-label min-w-48">
           Região
-          <RegionSelect value={city} onChange={setCity} allowRemote={false} emptyLabel="Todo o DF e Entorno" ariaLabel="Filtrar por região" />
+          <RegionSelect value={city} onChange={(v) => { setCity(v); setHere(null); }} allowRemote={false} emptyLabel="Todo o DF e Entorno" ariaLabel="Filtrar por região" />
         </label>
+        <Button variant={here ? "default" : "outline"} disabled={locating} onClick={locate}>
+          <LocateFixed /> {locating ? "Localizando…" : here ? `Perto de ${here.city.split(" - ")[0]}` : "Perto de mim"}
+        </Button>
         <div className="segmented">
           {[
             { key: "freelancer" as const, label: "Freelancers" },
@@ -339,6 +383,7 @@ function Marketplace() {
                 <span>
                   <MapPin size={14} />
                   {o.location}
+                  {here && distOf(o.location) !== null && ` · ~${Math.round(distOf(o.location)!)} km`}
                 </span>
                 <strong>{budgetLabel(o, money)}</strong>
               </div>
@@ -427,6 +472,37 @@ function Marketplace() {
                     />
                   </label>
                 </div>
+                {form.category === "empregos" && (
+                  <>
+                    <div className="field-grid">
+                      <label className="field-label">
+                        Tipo de contratação
+                        <select className="field" value={job.contract} onChange={(e) => setJob((j) => ({ ...j, contract: e.target.value }))}>
+                          {["CLT", "PJ", "Estágio", "Temporário", "Jovem aprendiz"].map((c) => <option key={c}>{c}</option>)}
+                        </select>
+                      </label>
+                      <label className="field-label">
+                        Jornada
+                        <input className="field" placeholder="Ex.: seg a sex, 8h às 17h" value={job.hours} maxLength={200} onChange={(e) => setJob((j) => ({ ...j, hours: e.target.value }))} />
+                      </label>
+                    </div>
+                    <label className="field-label">
+                      Requisitos
+                      <textarea className="field min-h-20" placeholder="Formação, experiência, habilidades obrigatórias" value={job.requirements} maxLength={3000} onChange={(e) => setJob((j) => ({ ...j, requirements: e.target.value }))} />
+                    </label>
+                    <label className="field-label">
+                      Benefícios
+                      <textarea className="field min-h-16" placeholder="Vale-transporte, alimentação, plano de saúde…" value={job.benefits} maxLength={2000} onChange={(e) => setJob((j) => ({ ...j, benefits: e.target.value }))} />
+                    </label>
+                    {form.budget > 0 && (
+                      <p className="form-note" data-testid="job-fee">
+                        Taxa da Conecta IA, paga só pela empresa quando alguém for contratado: {jobFeeRate(form.budget)}% do
+                        primeiro salário = <strong>{money(Math.round(form.budget * jobFeeRate(form.budget)) / 100)}</strong>.
+                        Faixas: até R$ 2.000 = 20%, até R$ 5.000 = 30%, acima = 40%.
+                      </p>
+                    )}
+                  </>
+                )}
                 <label className="field-label">
                   Competências, separadas por vírgula
                   <input
@@ -460,6 +536,14 @@ function Marketplace() {
           </DialogDescription>
           <p className="whitespace-pre-wrap text-sm leading-relaxed">{selected?.description}</p>
           {selected && selected.category !== "empregos" && <ProjectDetails details={selected.details} />}
+          {selected && selected.category === "empregos" && selected.job_salary && (
+            <div className="grid gap-1 text-sm" data-testid="job-details">
+              <p><strong>Contratação:</strong> {selected.job_contract_type}</p>
+              <p><strong>Jornada:</strong> {selected.job_hours}</p>
+              <p className="whitespace-pre-wrap"><strong>Requisitos:</strong> {selected.job_requirements}</p>
+              {selected.job_benefits && <p className="whitespace-pre-wrap"><strong>Benefícios:</strong> {selected.job_benefits}</p>}
+            </div>
+          )}
           <div className="skill-tags">
             {selected?.skills.map((s) => (
               <span key={s}>{s}</span>

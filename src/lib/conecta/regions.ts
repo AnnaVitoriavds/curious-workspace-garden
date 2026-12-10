@@ -54,3 +54,49 @@ export function inCity(location: string | null | undefined, city: string) {
   const c = cityOf(location);
   return c === norm(remoteLabel) || c === cityOf(city);
 }
+
+/** Approximate centre of each city (lat, lng), used only to sort by distance in the browser. */
+export const cityCoords: Record<string, [number, number]> = {
+  "Plano Piloto": [-15.7939, -47.8828], "Águas Claras": [-15.8344, -48.0262], "Brazlândia": [-15.675, -48.201],
+  "Candangolândia": [-15.85, -47.95], "Ceilândia": [-15.819, -48.108], "Cruzeiro": [-15.79, -47.94],
+  "Gama": [-16.019, -48.061], "Guará": [-15.823, -47.979], "Itapoã": [-15.749, -47.77],
+  "Jardim Botânico": [-15.87, -47.79], "Lago Norte": [-15.737, -47.859], "Lago Sul": [-15.84, -47.87],
+  "Núcleo Bandeirante": [-15.871, -47.967], "Paranoá": [-15.774, -47.779], "Park Way": [-15.9, -47.96],
+  "Planaltina": [-15.62, -47.652], "Recanto das Emas": [-15.915, -48.064], "Riacho Fundo": [-15.883, -48.017],
+  "Samambaia": [-15.878, -48.084], "Santa Maria": [-16.018, -48.005], "São Sebastião": [-15.903, -47.772],
+  "SCIA/Estrutural": [-15.783, -47.99], "Sobradinho": [-15.653, -47.79], "Sudoeste/Octogonal": [-15.798, -47.926],
+  "Taguatinga": [-15.833, -48.056], "Vicente Pires": [-15.806, -48.03], "Valparaíso de Goiás": [-16.065, -47.975],
+  "Cidade Ocidental": [-16.076, -47.925], "Luziânia": [-16.253, -47.95], "Novo Gama": [-16.059, -48.042],
+  "Águas Lindas de Goiás": [-15.762, -48.281], "Santo Antônio do Descoberto": [-15.941, -48.257],
+  "Formosa": [-15.537, -47.334], "Planaltina de Goiás": [-15.452, -47.614], "Cristalina": [-16.768, -47.613],
+  "Padre Bernardo": [-15.16, -48.283],
+};
+
+export function distanceKm(a: [number, number], b: [number, number]) {
+  const r = (x: number) => (x * Math.PI) / 180;
+  const dLat = r(b[0] - a[0]);
+  const dLng = r(b[1] - a[1]);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.sqrt(h));
+}
+
+/** Distance from a point to a stored location's city; null for remote or unknown cities. */
+export function distanceToLocation(point: [number, number], location: string | null | undefined) {
+  const c = cityOf(location);
+  const hit = regionCities.find((x) => cityOf(x.name) === c);
+  const coords = hit ? cityCoords[hit.name] : undefined;
+  return coords ? distanceKm(point, coords) : null;
+}
+
+/** Nearest region city to a point. */
+export function nearestCity(point: [number, number]) {
+  let best: { name: string; uf: string; km: number } | null = null;
+  for (const c of regionCities) {
+    const coords = cityCoords[c.name];
+    if (!coords) continue;
+    const km = distanceKm(point, coords);
+    if (!best || km < best.km) best = { name: c.name, uf: c.uf, km };
+  }
+  return best;
+}
+

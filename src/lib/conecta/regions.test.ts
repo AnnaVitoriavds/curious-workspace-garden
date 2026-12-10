@@ -15,3 +15,19 @@ describe("regions", () => {
     expect(inCity("Taguatinga - DF", "")).toBe(true);
   });
 });
+
+import { distanceToLocation, nearestCity } from "./regions";
+import { jobFeeRate } from "./pricing";
+describe("geolocation and job fee", () => {
+  it("finds the nearest city and distances", () => {
+    expect(nearestCity([-15.833, -48.056])?.name).toBe("Taguatinga");
+    expect(distanceToLocation([-15.833, -48.056], "Remoto")).toBeNull();
+    expect(distanceToLocation([-15.833, -48.056], "Gama - DF")!).toBeGreaterThan(15);
+  });
+  it("job fee brackets on first salary", () => {
+    expect(jobFeeRate(2000)).toBe(20);
+    expect(jobFeeRate(2000.01)).toBe(30);
+    expect(jobFeeRate(5000)).toBe(30);
+    expect(jobFeeRate(5001)).toBe(40);
+  });
+});
