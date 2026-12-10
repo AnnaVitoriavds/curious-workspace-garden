@@ -72,6 +72,7 @@
 - [x] Tela de entrada dividida com frase institucional e três caminhos.
 - [x] Painéis por perfil: prestador, quem busca emprego, contratante pessoa física e empresa.
 - [x] Animação de conexão no Match mútuo.
+- [x] Página inicial pública em formato de landing page, fora do app; o app aparece após entrar ou cadastrar.
 - [ ] Chat em três colunas com barra de progresso da negociação.
 - [ ] Perfil profissional com capa e galeria; visualizar como contratante.
 - [ ] Marketplace de profissionais com filtros laterais, lista/cards e favoritos.

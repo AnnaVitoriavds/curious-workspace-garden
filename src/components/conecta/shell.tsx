@@ -91,7 +91,7 @@ export function Shell({ children }: { children: ReactNode }) {
       return data;
     },
   });
-  if (path === "/entrar" || path === "/redefinir-senha" || path.startsWith("/admin"))
+  if ((path === "/" && !user) || path === "/entrar" || path === "/redefinir-senha" || path.startsWith("/admin"))
     return <>{children}</>;
   const intent = serviceIntent(user?.user_metadata["service_intent"] ?? own?.service_intent);
   const groups = navGroups(intent);

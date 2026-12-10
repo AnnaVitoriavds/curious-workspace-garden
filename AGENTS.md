@@ -59,3 +59,5 @@ use the editor.
 - Menu groups per objective and the five phone tabs live in src/lib/conecta/navigation.ts; list only pages that exist so the menu never leads to empty screens.
 - The visual identity is the logo palette (emerald + gold on carbon, ivory light mode) defined as tokens in src/styles.css, with Sora headings and Manrope text; new shared styles use the cx- prefix so older page styles can be retired gradually.
 - The home screen renders one dashboard per objective (src/components/conecta/dashboards.tsx) from useDashboard's real counts; values the platform cannot yet confirm (payments, scores) are labelled, never estimated.
+
+- Signed-out visitors on / see the standalone landing (src/components/conecta/landing.tsx) without the Shell; the app shell appears only after sign-in, so marketing and app stay visually separate.

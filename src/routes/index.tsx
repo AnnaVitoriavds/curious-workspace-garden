@@ -1,7 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, BriefcaseBusiness, GraduationCap, Handshake, ShieldCheck, Sparkles } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { useSession } from "@/components/conecta/session";
 import { publicOptions } from "@/lib/conecta/data.functions";
 import { pageHead } from "@/lib/conecta/meta";
@@ -9,11 +7,11 @@ import { serviceIntent } from "@/lib/conecta/service-intent";
 import { useDashboard } from "@/components/conecta/use-dashboard";
 import {
   CompanyDashboard,
-  CountUp,
   HirerDashboard,
   JobDashboard,
   ProviderDashboard,
 } from "@/components/conecta/dashboards";
+import { Landing } from "@/components/conecta/landing";
 import workspace from "@/assets/conecta-workspace.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -38,7 +36,12 @@ function Home() {
   const { user, loading } = useSession();
   const { data } = useSuspenseQuery(publicOptions);
   const dash = useDashboard(user?.id);
-  if (!user) return loading ? <HomeSkeleton /> : <Welcome jobs={data.opportunities.length} people={data.profiles.length} />;
+  if (!user)
+    return loading ? (
+      <div className="cx-lp-loading" aria-busy="true" aria-label="Carregando" />
+    ) : (
+      <Landing jobs={data.opportunities.length} people={data.profiles.length} />
+    );
   if (!dash.data) return <HomeSkeleton />;
   const first =
     (typeof user.user_metadata["full_name"] === "string"
@@ -67,75 +70,6 @@ function HomeSkeleton() {
         ))}
       </div>
       <div className="cx-skeleton h-48" />
-    </div>
-  );
-}
-
-const paths = [
-  { key: "provide" as const, title: "Quero oferecer meus serviços", text: "Projetos, clientes e renda. Gratuito.", icon: BriefcaseBusiness },
-  { key: "job" as const, title: "Quero encontrar um emprego", text: "Vagas, currículo e capacitação. Gratuito.", icon: GraduationCap },
-  { key: "hire" as const, title: "Quero contratar profissionais", text: "Publique projetos e receba propostas.", icon: Handshake },
-];
-
-function Welcome({ jobs, people }: { jobs: number; people: number }) {
-  return (
-    <div className="cx-dash">
-      <section className="cx-hero cx-hero-welcome">
-        <div className="cx-hero-orbs" aria-hidden>
-          <span />
-          <span />
-          <span />
-        </div>
-        <div className="cx-hero-copy">
-          <span className="cx-kicker">
-            <Sparkles size={13} /> DF E ENTORNO
-          </span>
-          <h1>O futuro do trabalho começa com a conexão certa.</h1>
-          <p>
-            Profissionais, candidatos, clientes e empresas da região em uma plataforma com Match
-            inteligente, propostas claras e contratações seguras.
-          </p>
-          <div className="cx-hero-actions">
-            <Button asChild size="lg">
-              <Link to="/entrar" search={{ modo: "cadastro" }}>
-                Criar conta gratuita <ArrowRight />
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="cx-ghost-light">
-              <Link to="/oportunidades">Ver oportunidades</Link>
-            </Button>
-          </div>
-        </div>
-        <div className="cx-hero-side cx-hero-numbers">
-          <div>
-            <strong>
-              <CountUp value={jobs} />
-            </strong>
-            <span>oportunidades publicadas</span>
-          </div>
-          <div>
-            <strong>
-              <CountUp value={people} />
-            </strong>
-            <span>perfis públicos</span>
-          </div>
-          <p>
-            <ShieldCheck size={14} /> Números reais da plataforma.
-          </p>
-        </div>
-      </section>
-      <div className="cx-paths">
-        {paths.map((p) => (
-          <Link key={p.key} to="/entrar" search={{ perfil: p.key, modo: "cadastro" }} className="cx-path cx-rise">
-            <span className="cx-stat-icon emerald">
-              <p.icon size={20} />
-            </span>
-            <strong>{p.title}</strong>
-            <span>{p.text}</span>
-            <ArrowRight size={18} className="cx-path-arrow" />
-          </Link>
-        ))}
-      </div>
     </div>
   );
 }
