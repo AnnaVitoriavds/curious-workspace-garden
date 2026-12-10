@@ -5,6 +5,8 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { avatarBucket, avatarError, avatarPathFor } from "@/lib/conecta/avatar";
+import { GalleryImage } from "@/components/conecta/profile-cover";
 
 const kinds = [
   { key: "project", label: "Projeto realizado", icon: FolderKanban },
@@ -39,6 +41,7 @@ export function Portfolio({ userId }: { userId: string }) {
   const [kind, setKind] = useState<Kind>("project");
   const [form, setForm] = useState({ title: "", description: "", institution: "", year: "" });
   const [busy, setBusy] = useState(false);
+  const [image, setImage] = useState<File | null>(null);
   const academic = kind === "course" || kind === "certificate";
   async function add() {
     const parsed = schema.safeParse({ ...form, year: form.year ? Number(form.year) : null });
@@ -46,21 +49,38 @@ export function Portfolio({ userId }: { userId: string }) {
       toast.error(parsed.error.issues[0]?.message ?? "Revise os dados.");
       return;
     }
+    if (image) {
+      const problem = avatarError(image);
+      if (problem) { toast.error(problem); return; }
+    }
     setBusy(true);
-    const { error } = await supabase.from("portfolio_items").insert({ user_id: userId, kind, ...parsed.data });
+    let image_path: string | null = null;
+    if (image && !academic) {
+      const path = avatarPathFor(userId, image.type, Date.now()).replace("/avatar-", "/gallery-");
+      const up = await supabase.storage.from(avatarBucket).upload(path, image, { contentType: image.type });
+      if (up.error) { setBusy(false); toast.error("Não foi possível enviar a imagem."); return; }
+      image_path = path;
+    }
+    const { error } = await supabase.from("portfolio_items").insert({ user_id: userId, kind, ...parsed.data, image_path });
     setBusy(false);
+    if (error && image_path) await supabase.storage.from(avatarBucket).remove([image_path]);
     if (error) {
       toast.error(error.message.startsWith("Para sua segurança") || error.message.startsWith("Sua conta") ? error.message : "Não foi possível adicionar.");
       return;
     }
     setForm({ title: "", description: "", institution: "", year: "" });
+    setImage(null);
     toast.success("Adicionado ao seu perfil.");
     void qc.invalidateQueries({ queryKey: key });
   }
   async function remove(id: string) {
+    const img = items.find((i) => i.id === id)?.image_path;
     const { error } = await supabase.from("portfolio_items").delete().eq("id", id);
     if (error) toast.error("Não foi possível remover.");
-    else void qc.invalidateQueries({ queryKey: key });
+    else {
+      if (img) await supabase.storage.from(avatarBucket).remove([img]);
+      void qc.invalidateQueries({ queryKey: key });
+    }
   }
   const groups = [
     { title: "Projetos e trabalhos realizados", list: items.filter((i) => i.kind === "project" || i.kind === "work") },
@@ -97,6 +117,12 @@ export function Portfolio({ userId }: { userId: string }) {
         {academic ? "O que você aprendeu (opcional)" : "O que foi feito e o resultado"}
         <textarea className="field min-h-24" maxLength={1500} value={form.description} onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))} />
       </label>
+      {!academic && (
+        <label className="field-label mt-4">
+          Imagem para a galeria (opcional, JPG, PNG ou WebP até 3 MB)
+          <input className="field" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setImage(e.target.files?.[0] ?? null)} />
+        </label>
+      )}
       <Button className="mt-4" disabled={busy} onClick={add}>
         <Plus /> {busy ? "Adicionando…" : "Adicionar"}
       </Button>
@@ -117,6 +143,7 @@ export function Portfolio({ userId }: { userId: string }) {
                         {k?.label}{i.institution ? ` · ${i.institution}` : ""}{i.year ? ` · ${i.year}` : ""}
                       </p>
                       {i.description && <p className="mt-1 text-sm">{i.description}</p>}
+                      {i.image_path && <div className="mt-2 max-w-xs"><GalleryImage path={i.image_path} alt={i.title} /></div>}
                     </div>
                     <Button variant="ghost" size="icon" aria-label="Remover" onClick={() => void remove(i.id)}>
                       <Trash2 />

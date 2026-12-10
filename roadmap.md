@@ -79,6 +79,7 @@
 - [ ] Central de notificações por categoria.
 - Carteira financeira (Mercado Pago já conectado; taxa do contrato já é cobrada)
 - [ ] Redesenho da Central de comando.
-- [x] Vagas de emprego detalhadas com taxa por faixa de salário (cobrança da taxa da vaga ainda não ligada ao Mercado Pago)
-- [ ] Perfil com capa e galeria + página pública do profissional
+- [x] Vagas de emprego detalhadas com taxa por faixa de salário
+- [x] Perfil com capa e galeria + página pública do profissional
+- [x] Cobrança da taxa de vaga pelo Mercado Pago (em Contratos → Minhas vagas)
 - [x] Bloqueio de redes sociais no chat; Financeiro na Central; Perto de mim

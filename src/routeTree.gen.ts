@@ -32,6 +32,7 @@ import { Route as AdminModeracaoRouteImport } from './routes/admin.moderacao'
 import { Route as AdminTaxasRouteImport } from './routes/admin.taxas'
 import { Route as AdminTermosRouteImport } from './routes/admin.termos'
 import { Route as AdminUsuariosRouteImport } from './routes/admin.usuarios'
+import { Route as ProfissionalIdRouteImport } from './routes/profissional.$id'
 import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -149,6 +150,11 @@ const AdminUsuariosRoute = AdminUsuariosRouteImport.update({
   path: '/usuarios',
   getParentRoute: () => AdminRoute,
 } as any)
+const ProfissionalIdRoute = ProfissionalIdRouteImport.update({
+  id: '/profissional/$id',
+  path: '/profissional/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMercadopagoWebhookRoute =
   ApiPublicMercadopagoWebhookRouteImport.update({
     id: '/api/public/mercadopago-webhook',
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/admin/taxas': typeof AdminTaxasRoute
   '/admin/termos': typeof AdminTermosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
+  '/profissional/$id': typeof ProfissionalIdRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
 }
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/admin/taxas': typeof AdminTaxasRoute
   '/admin/termos': typeof AdminTermosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
+  '/profissional/$id': typeof ProfissionalIdRoute
   '/admin': typeof AdminIndexRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
 }
@@ -231,6 +239,7 @@ export interface FileRoutesById {
   '/admin/taxas': typeof AdminTaxasRoute
   '/admin/termos': typeof AdminTermosRoute
   '/admin/usuarios': typeof AdminUsuariosRoute
+  '/profissional/$id': typeof ProfissionalIdRoute
   '/admin/': typeof AdminIndexRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
 }
@@ -259,6 +268,7 @@ export interface FileRouteTypes {
     | '/admin/taxas'
     | '/admin/termos'
     | '/admin/usuarios'
+    | '/profissional/$id'
     | '/admin/'
     | '/api/public/mercadopago-webhook'
   fileRoutesByTo: FileRoutesByTo
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/admin/taxas'
     | '/admin/termos'
     | '/admin/usuarios'
+    | '/profissional/$id'
     | '/admin'
     | '/api/public/mercadopago-webhook'
   id:
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/admin/taxas'
     | '/admin/termos'
     | '/admin/usuarios'
+    | '/profissional/$id'
     | '/admin/'
     | '/api/public/mercadopago-webhook'
   fileRoutesById: FileRoutesById
@@ -330,6 +342,7 @@ export interface RootRouteChildren {
   PublicarProjetoRoute: typeof PublicarProjetoRoute
   RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   TermosRoute: typeof TermosRoute
+  ProfissionalIdRoute: typeof ProfissionalIdRoute
   ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
 }
 
@@ -496,6 +509,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsuariosRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/profissional/$id': {
+      id: '/profissional/$id'
+      path: '/profissional/$id'
+      fullPath: '/profissional/$id'
+      preLoaderRoute: typeof ProfissionalIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mercadopago-webhook': {
       id: '/api/public/mercadopago-webhook'
       path: '/api/public/mercadopago-webhook'
@@ -546,6 +566,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublicarProjetoRoute: PublicarProjetoRoute,
   RedefinirSenhaRoute: RedefinirSenhaRoute,
   TermosRoute: TermosRoute,
+  ProfissionalIdRoute: ProfissionalIdRoute,
   ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
 }
 export const routeTree = rootRouteImport

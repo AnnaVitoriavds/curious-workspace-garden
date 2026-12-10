@@ -303,6 +303,9 @@ function MatchPage() {
               <div className="professional-info">
                 <h2>{profile.name}</h2>
                 <h3>{profile.title}</h3>
+                <Link to="/profissional/$id" params={{ id: profile.id }} className="text-sm font-medium text-primary underline-offset-4 hover:underline">
+                  Ver perfil completo
+                </Link>
                 <p className="flex items-center gap-2 text-muted-foreground">
                   <MapPin size={15} />
                   {profile.location || "Localização não informada"}

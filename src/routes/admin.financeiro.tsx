@@ -28,7 +28,7 @@ function AdminFinance() {
     <div className="grid gap-4">
       <div>
         <h1 className="admin-title">Financeiro</h1>
-        <p className="admin-muted">Todo dinheiro que entrou pela Conecta IA (taxas pagas pelo Mercado Pago), com contrato e contratante.</p>
+        <p className="admin-muted">Todo dinheiro que entrou pela Conecta IA (taxas de contratos e de vagas pagas pelo Mercado Pago), com contrato e contratante.</p>
       </div>
       {error ? (
         <div className="admin-panel">Você não tem acesso a esta área ou houve um erro ao carregar.</div>
@@ -56,7 +56,7 @@ function AdminFinance() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="text-left">
-                    <th className="p-2">Data</th><th className="p-2">Contrato</th><th className="p-2">Contratante</th>
+                    <th className="p-2">Data</th><th className="p-2">Tipo</th><th className="p-2">Contrato ou vaga</th><th className="p-2">Contratante</th>
                     <th className="p-2">Valor</th><th className="p-2">Situação</th><th className="p-2">Nº Mercado Pago</th>
                   </tr>
                 </thead>
@@ -64,6 +64,7 @@ function AdminFinance() {
                   {rows.map((r) => (
                     <tr key={r.payment_id} className="border-t border-border">
                       <td className="p-2">{dateTime(r.paid_at ?? r.created_at)}</td>
+                      <td className="p-2">{r.kind === "vaga" ? "Vaga de emprego" : "Contrato"}</td>
                       <td className="p-2">{r.contract_title}</td>
                       <td className="p-2">{r.hirer_name}</td>
                       <td className="p-2">{money(Number(r.amount))}</td>

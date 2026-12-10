@@ -51,17 +51,21 @@ export async function confirmPayment(paymentId: string): Promise<boolean> {
 
 export async function applyPayment(p: MpPayment): Promise<boolean> {
   if (!p.external_reference) return false;
+  const isJob = p.external_reference.startsWith("job:");
+  const table = isJob ? "job_fee_payments" : "contract_payments";
+  const ref = isJob ? p.external_reference.slice(4) : p.external_reference;
+  if (!/^[0-9a-f-]{36}$/.test(ref)) return false;
   const { data: row, error } = await supabaseAdmin
-    .from("contract_payments")
+    .from(table)
     .select("id,amount,currency,status,mp_payment_id")
-    .eq("id", p.external_reference)
+    .eq("id", ref)
     .maybeSingle();
   if (error) throw error;
   if (!row) return false;
   const id = String(p.id);
   if (p.status === "approved" && p.currency_id === row.currency && Math.abs(Number(p.transaction_amount) - Number(row.amount)) < 0.005) {
     const { data, error: e } = await supabaseAdmin
-      .from("contract_payments")
+      .from(table)
       .update({ status: "paid", mp_payment_id: id, paid_at: new Date().toISOString(), updated_at: new Date().toISOString() })
       .eq("id", row.id)
       .eq("status", "pending")
@@ -71,7 +75,7 @@ export async function applyPayment(p: MpPayment): Promise<boolean> {
   }
   if ((p.status === "refunded" || p.status === "charged_back") && row.mp_payment_id === id) {
     const { data, error: e } = await supabaseAdmin
-      .from("contract_payments")
+      .from(table)
       .update({ status: "refunded", updated_at: new Date().toISOString() })
       .eq("id", row.id)
       .eq("status", "paid")

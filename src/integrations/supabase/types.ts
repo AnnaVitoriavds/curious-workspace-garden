@@ -541,6 +541,69 @@ export type Database = {
         }
         Relationships: []
       }
+      job_fee_payments: {
+        Row: {
+          amount: number
+          attempt: number
+          created_at: string
+          currency: string
+          fee_rate: number
+          hired_name: string
+          hirer_id: string
+          id: string
+          mp_payment_id: string | null
+          mp_preference_id: string | null
+          opportunity_id: string
+          paid_at: string | null
+          salary: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          attempt?: number
+          created_at?: string
+          currency?: string
+          fee_rate: number
+          hired_name: string
+          hirer_id: string
+          id?: string
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          opportunity_id: string
+          paid_at?: string | null
+          salary: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          attempt?: number
+          created_at?: string
+          currency?: string
+          fee_rate?: number
+          hired_name?: string
+          hirer_id?: string
+          id?: string
+          mp_payment_id?: string | null
+          mp_preference_id?: string | null
+          opportunity_id?: string
+          paid_at?: string | null
+          salary?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_fee_payments_opportunity_id_fkey"
+            columns: ["opportunity_id"]
+            isOneToOne: false
+            referencedRelation: "opportunities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       match_members: {
         Row: {
           archived: boolean
@@ -731,6 +794,7 @@ export type Database = {
           created_at: string
           description: string
           id: string
+          image_path: string | null
           institution: string
           kind: string
           title: string
@@ -742,6 +806,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          image_path?: string | null
           institution?: string
           kind: string
           title: string
@@ -752,6 +817,7 @@ export type Database = {
           created_at?: string
           description?: string
           id?: string
+          image_path?: string | null
           institution?: string
           kind?: string
           title?: string
@@ -882,6 +948,7 @@ export type Database = {
           available: boolean
           avatar_path: string | null
           bio: string
+          cover_path: string | null
           created_at: string
           hourly_rate: number
           id: string
@@ -897,6 +964,7 @@ export type Database = {
           available?: boolean
           avatar_path?: string | null
           bio?: string
+          cover_path?: string | null
           created_at?: string
           hourly_rate?: number
           id: string
@@ -911,6 +979,7 @@ export type Database = {
           available?: boolean
           avatar_path?: string | null
           bio?: string
+          cover_path?: string | null
           created_at?: string
           hourly_rate?: number
           id?: string
@@ -1133,6 +1202,7 @@ export type Database = {
           contract_title: string
           created_at: string
           hirer_name: string
+          kind: string
           mp_payment_id: string
           paid_at: string
           payment_id: string

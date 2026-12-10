@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect } from "react";
 import { UserRound, Save, ShieldCheck, Camera, Trash2 } from "lucide-react";
@@ -13,6 +13,7 @@ import { serviceIntent, type ServiceIntent } from "@/lib/conecta/service-intent"
 import { RegionSelect } from "@/components/conecta/region-select";
 import { Portfolio } from "@/components/conecta/portfolio";
 import { PersonAvatar } from "@/components/conecta/person-avatar";
+import { ProfileCover } from "@/components/conecta/profile-cover";
 import { avatarBucket, avatarError, avatarPathFor } from "@/lib/conecta/avatar";
 export const Route = createFileRoute("/perfil")({
   head: () =>
@@ -95,6 +96,27 @@ function ProfilePage() {
       setAvailable(true);
     }
   }, [profile, user?.id]);
+  async function changeCover(file: File | undefined) {
+    if (!user || !file) return;
+    const problem = avatarError(file);
+    if (problem) { toast.error(problem); return; }
+    setUploading(true);
+    try {
+      const path = avatarPathFor(user.id, file.type, Date.now()).replace("/avatar-", "/cover-");
+      const up = await supabase.storage.from(avatarBucket).upload(path, file, { contentType: file.type });
+      if (up.error) throw up.error;
+      const { error } = await supabase.from("profiles").upsert({ id: user.id, cover_path: path }, { onConflict: "id" });
+      if (error) throw error;
+      const previous = profile?.cover_path;
+      if (previous && previous !== path) await supabase.storage.from(avatarBucket).remove([previous]);
+      toast.success("Capa atualizada.");
+      void qc.invalidateQueries({ queryKey: ["profile", user.id] });
+    } catch {
+      toast.error("Não foi possível enviar a capa.");
+    } finally {
+      setUploading(false);
+    }
+  }
   async function changePhoto(file: File | undefined) {
     if (!user || !file) return;
     const problem = avatarError(file);
@@ -207,6 +229,20 @@ function ProfilePage() {
         </p>
       ) : (
         <section className="profile-form">
+          <div className="mb-4">
+            <ProfileCover path={profile?.cover_path}>
+              <Button asChild size="sm" variant="secondary" disabled={uploading}>
+                <label className="cursor-pointer">
+                  <Camera /> {profile?.cover_path ? "Trocar capa" : "Adicionar capa"}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading}
+                    onChange={(e) => { void changeCover(e.target.files?.[0]); e.target.value = ""; }} />
+                </label>
+              </Button>
+              <Button asChild size="sm" variant="secondary">
+                <Link to="/profissional/$id" params={{ id: user.id }}>Ver meu perfil público</Link>
+              </Button>
+            </ProfileCover>
+          </div>
           <div className="mb-8 flex flex-wrap items-center gap-4">
             <PersonAvatar
               className="profile-avatar mb-0!"

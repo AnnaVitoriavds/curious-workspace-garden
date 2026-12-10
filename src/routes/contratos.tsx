@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { JobFees } from "@/components/conecta/job-fees";
 import { startFeeCheckout, checkFeePayment } from "@/lib/conecta/payments.functions";
 import { z } from "zod";
 import { FileSignature, Check, X, Clock, ArrowUpRight, ShieldCheck } from "lucide-react";
@@ -19,7 +20,7 @@ import {
 } from "@/lib/conecta/contracts";
 
 export const Route = createFileRoute("/contratos")({
-  validateSearch: z.object({ id: z.string().optional(), pagamento: z.string().optional() }),
+  validateSearch: z.object({ id: z.string().optional(), pagamento: z.string().optional(), vaga: z.string().optional() }),
   head: () =>
     pageHead(
       "Contratos",
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/contratos")({
 
 function Contracts() {
   const { user, signIn } = useSession();
-  const { id: focus, pagamento } = Route.useSearch();
+  const { id: focus, pagamento, vaga } = Route.useSearch();
   const startCheckout = useServerFn(startFeeCheckout);
   const checkPayment = useServerFn(checkFeePayment);
   const payments = useQuery({
@@ -43,7 +44,7 @@ function Contracts() {
     },
   });
   useEffect(() => {
-    if (!user || !focus || pagamento !== "retorno") return;
+    if (!user || !focus || pagamento !== "retorno") return; // contract return
     void checkPayment({ data: { contractId: focus } }).then((r) => {
       if (r.status === "paid") toast.success("Pagamento da taxa confirmado.");
       else toast.message("Ainda não recebemos a confirmação do pagamento. Use “Já paguei” em instantes.");
@@ -263,6 +264,7 @@ function Contracts() {
           })}
         </div>
       )}
+      <JobFees userId={user.id} focus={vaga} returning={pagamento === "retorno"} />
     </>
   );
 }
