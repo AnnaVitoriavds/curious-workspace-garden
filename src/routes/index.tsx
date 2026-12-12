@@ -63,14 +63,14 @@ function Home() {
 
 function HomeSkeleton() {
   return (
-    <div className="cx-dash" aria-busy="true" aria-label="Carregando seu painel">
-      <div className="cx-skeleton h-64" />
-      <div className="cx-stats">
+    <div className="cx-dash relative overflow-hidden p-8 rounded-3xl bg-gradient-to-br from-emerald-950/20 via-background to-background backdrop-blur-2xl border border-emerald-500/20 shadow-2xl" aria-busy="true" aria-label="Carregando seu painel">
+      <div className="cx-skeleton h-64 rounded-2xl animate-pulse bg-emerald-500/10" />
+      <div className="cx-stats grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="cx-skeleton h-32" />
+          <div key={i} className="cx-skeleton h-32 rounded-2xl animate-pulse bg-emerald-500/10" />
         ))}
       </div>
-      <div className="cx-skeleton h-48" />
+      <div className="cx-skeleton h-48 rounded-2xl animate-pulse bg-emerald-500/10 mt-6" />
     </div>
   );
 }
