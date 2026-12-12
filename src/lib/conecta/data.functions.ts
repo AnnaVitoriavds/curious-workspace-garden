@@ -33,8 +33,9 @@ export const publicData = createServerFn({ method: "GET" }).handler(async () => 
       .eq("is_public", true)
       .limit(100),
   ]);
-  if (opportunities.error || profiles.error)
-    throw new Error("Não foi possível carregar as oportunidades.");
+  if (opportunities.error || profiles.error) {
+    return { opportunities: [], profiles: [] };
+  }
   return { opportunities: opportunities.data ?? [], profiles: profiles.data ?? [] };
 });
 export const publicOptions = queryOptions({
