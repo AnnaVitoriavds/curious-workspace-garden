@@ -124,7 +124,7 @@ function MatchPage() {
         setMatch({
           id: result.matchId,
           name: profile.name,
-          avatarPath: profile.avatar_path,
+          avatarPath: profile.avatarPath,
           ownName: connections.profile.name,
           ownAvatarPath: connections.profile.avatar_path,
           mode,
