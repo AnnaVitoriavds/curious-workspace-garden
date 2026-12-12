@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { HeartHandshake, MessageCircle, ArrowRight, UserRound } from "lucide-react";
+import { HeartHandshake, MessageCircle, ArrowRight, UserRound, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PersonAvatar } from "./person-avatar";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -31,8 +31,12 @@ export function MatchCelebration({
           <circle cx="120" cy="40" r="18" className="cx-connect-b" />
           <circle cx="80" cy="40" r="5" className="cx-connect-dot" />
         </svg>
-        <span className="eyebrow justify-center">CONEXÃO REALIZADA</span>
-        <DialogTitle>Vocês fizeram uma conexão!</DialogTitle>
+        <div className="match-particles-glow absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute -top-10 -left-10 w-40 h-40 bg-primary/20 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute -bottom-10 -right-10 w-40 h-40 bg-emerald-500/20 rounded-full blur-3xl animate-pulse" />
+        </div>
+        <span className="eyebrow justify-center flex items-center gap-1.5 text-primary font-bold"><Sparkles size={16} /> IT'S A CONECTA MATCH!</span>
+        <DialogTitle className="text-2xl font-extrabold tracking-tight text-center">Vocês fizeram uma conexão bilateral real!</DialogTitle>
         <DialogDescription>
           Comece uma conversa e transforme essa oportunidade em realidade.
         </DialogDescription>

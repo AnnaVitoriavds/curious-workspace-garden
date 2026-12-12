@@ -34,6 +34,7 @@ import {
 import { toast } from "sonner";
 import { RegionSelect } from "@/components/conecta/region-select";
 import { inCity } from "@/lib/conecta/regions";
+import { Sparkles, Award } from "lucide-react";
 export const Route = createFileRoute("/match")({
   head: () =>
     pageHead(
@@ -69,7 +70,12 @@ function MatchPage() {
   const activeOp = owned.find((o) => o.id === opportunity);
   const [city, setCity] = useState("");
   const [service, setService] = useState("");
-  const profiles = data.profiles.filter(
+  const sortedProfiles = [...data.profiles].sort((a, b) => {
+    const aPriority = inCity(a.location, "Brasília") || inCity(a.location, "Valparaíso") || inCity(a.location, "Entorno") ? 1 : 0;
+    const bPriority = inCity(b.location, "Brasília") || inCity(b.location, "Valparaíso") || inCity(b.location, "Entorno") ? 1 : 0;
+    return bPriority - aPriority;
+  });
+  const profiles = sortedProfiles.filter(
     (p) =>
       p.id !== user?.id &&
       p.available &&
@@ -261,7 +267,7 @@ function MatchPage() {
           <>
             <article
               key={`${profile.id}-${mode}`}
-              className="professional-card"
+              className="professional-card premium-3d-card"
               tabIndex={0}
               onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest("button,a,input")) return;
