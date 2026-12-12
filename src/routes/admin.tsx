@@ -46,7 +46,6 @@ const sections: { to: string; label: string; icon: typeof Users; section: AdminS
   { to: "/admin/financeiro", label: "Financeiro", icon: Wallet, section: "finance" },
   { to: "/admin/equipe", label: "Administradores", icon: UserCog, section: "team" },
   { to: "/admin/auditoria", label: "Auditoria", icon: ScrollText, section: "audit" },
-  { to: "/admin/academy", label: "Academy (Cursos)", icon: FileText, section: "users" },
 ];
 
 function AdminLayout() {
