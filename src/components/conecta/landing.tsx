@@ -1,8 +1,10 @@
 import { Link } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
 import {
   ArrowRight,
   BadgeCheck,
   BriefcaseBusiness,
+  Download,
   FileSignature,
   GraduationCap,
   Handshake,
@@ -58,6 +60,33 @@ const steps = [
 ];
 
 export function Landing({ jobs, people }: { jobs: number; people: number }) {
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [showInstall, setShowInstall] = useState(false);
+
+  useEffect(() => {
+    const handler = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+      setShowInstall(true);
+    };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
+
+  const handleInstall = async () => {
+    if (!deferredPrompt) {
+      // Fallback message if prompt isn't immediately captured
+      alert("Para instalar o aplicativo, use a opção 'Adicionar à Tela Inicial' ou 'Instalar app' no menu do seu navegador.");
+      return;
+    }
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === "accepted") {
+      setDeferredPrompt(null);
+      setShowInstall(false);
+    }
+  };
+
   const { brackets } = useFeeBrackets();
   const rates = brackets.map((b) => b.rate);
   const min = rates.length ? Math.min(...rates) : 0;
@@ -78,6 +107,9 @@ export function Landing({ jobs, people }: { jobs: number; people: number }) {
           <a href="#precos">Preços</a>
         </nav>
         <div className="cx-lp-nav-actions">
+          <button onClick={handleInstall} className="cx-lp-btn outline" title="Instalar Aplicativo">
+            <Download size={16} /> Instalar
+          </button>
           <Link to="/entrar" className="cx-lp-btn ghost">
             Entrar
           </Link>
@@ -104,9 +136,9 @@ export function Landing({ jobs, people }: { jobs: number; people: number }) {
             <Link to="/entrar" search={{ modo: "cadastro" }} className="cx-lp-btn primary lg">
               Começar grátis <ArrowRight size={18} />
             </Link>
-            <Link to="/entrar" className="cx-lp-btn outline lg">
-              Já tenho conta
-            </Link>
+            <button onClick={handleInstall} className="cx-lp-btn outline lg">
+              <Download size={18} /> Instalar App
+            </button>
           </div>
           <ul className="cx-lp-trust">
             <li>
