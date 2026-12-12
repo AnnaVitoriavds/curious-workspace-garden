@@ -262,12 +262,15 @@ function MatchPage() {
           </Button>
         </div>
       )}
-      <div className="match-stage">
+      <div className="match-stage relative">
+        <div className="absolute inset-0 pointer-events-none overflow-hidden">
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
+        </div>
         {profile ? (
           <>
             <article
               key={`${profile.id}-${mode}`}
-              className="professional-card premium-3d-card"
+              className="professional-card premium-3d-card shadow-2xl transition-all duration-300 hover:scale-[1.01] hover:shadow-primary/20"
               tabIndex={0}
               onPointerDown={(e) => {
                 if ((e.target as HTMLElement).closest("button,a,input")) return;
