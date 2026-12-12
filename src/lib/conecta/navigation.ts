@@ -26,9 +26,7 @@ export type NavIcon =
   | "network"
   | "price"
   | "publish"
-  | "terms"
-  | "academy"
-  | "/academy";
+  | "terms";
 
 export type NavItem = { to: NavTo; label: string; icon: NavIcon };
 export type NavGroup = { title: string; items: NavItem[] };
@@ -98,7 +96,6 @@ export function navGroups(intent: ServiceIntent | null): NavGroup[] {
 export const bottomTabs: NavItem[] = [
   { to: "/", label: "Início", icon: "home" },
   { to: "/oportunidades", label: "Explorar", icon: "explore" },
-  { to: "/academy", label: "Academy", icon: "academy" },
   { to: "/match", label: "Match", icon: "match" },
   { to: "/conversas", label: "Mensagens", icon: "chat" },
   { to: "/perfil", label: "Perfil", icon: "profile" },
