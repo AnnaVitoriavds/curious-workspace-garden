@@ -60,6 +60,7 @@ function Home() {
   return <ProviderDashboard d={dash.data} name={first} opportunities={data.opportunities} />;
 }
 
+
 function HomeSkeleton() {
   return (
     <div className="cx-dash" aria-busy="true" aria-label="Carregando seu painel">
