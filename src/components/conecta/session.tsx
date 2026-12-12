@@ -107,7 +107,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           <DialogDescription className="text-center">
             Escolha seu objetivo profissional. Você pode alterá-lo no seu perfil.
           </DialogDescription>
-          <ServiceIntentPicker value={intent} onChange={setIntent} disabled={busy} />
+          <ServiceIntentPicker multiple value={intent ? [intent] : []} onChange={(vals) => setIntent(vals[0] ?? null)} disabled={busy} />
           <Button
             className="h-11 w-full"
             disabled={busy || !intent}

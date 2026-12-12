@@ -218,6 +218,27 @@ export function Shell({ children }: { children: ReactNode }) {
             </span>
           </div>
           <div className="cx-top-actions">
+            {user && (
+              <div className="cx-desktop-only flex items-center gap-2">
+                <select
+                  className="field text-xs py-1 h-9 bg-muted/50"
+                  aria-label="Seletor de modalidade"
+                  value={intent}
+                  onChange={async (e) => {
+                    const val = e.target.value as ServiceIntent;
+                    await supabase.auth.updateUser({ data: { service_intent: val } });
+                    await supabase.from("profiles").update({ service_intent: val }).eq("id", user.id);
+                    toast.success("Modalidade alterada com sucesso.");
+                    window.location.reload();
+                  }}
+                >
+                  <option value="provide">Prestador de serviço</option>
+                  <option value="hire">Contratante</option>
+                  <option value="job">Candidato a emprego</option>
+                  <option value="company">Empresa</option>
+                </select>
+              </div>
+            )}
             <form className="cx-search" action="/oportunidades" role="search">
               <Search size={16} />
               <input

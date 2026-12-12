@@ -18,6 +18,8 @@ import {
   Sparkles,
   BadgeCheck,
   Gift,
+  Building2,
+  CheckCircle2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,6 +29,7 @@ import { pageHead } from "@/lib/conecta/meta";
 import {
   loginDestination,
   serviceIntent,
+  allIntents,
   signupDestination,
   type ServiceIntent,
 } from "@/lib/conecta/service-intent";
@@ -48,7 +51,7 @@ export const Route = createFileRoute("/entrar")({
   head: () =>
     pageHead("Entrar", "Entre ou crie sua conta gratuita na CONECTA IA com e-mail e senha."),
   validateSearch: z.object({
-    perfil: z.enum(["provide", "hire", "job"]).optional(),
+    perfil: z.enum(["provide", "hire", "job", "company"]).optional(),
     modo: z.enum(["login", "cadastro", "recuperar"]).optional(),
     boas_vindas: z.coerce.boolean().optional(),
   }),
@@ -73,15 +76,6 @@ const profiles: {
       "Seu talento merece oportunidades. Cadastre-se gratuitamente e comece a conquistar novos clientes.",
   },
   {
-    key: "job",
-    title: "Quero encontrar um emprego",
-    text: "Encontre vagas, crie seu currículo com inteligência artificial e conquiste novas oportunidades gratuitamente.",
-    icon: GraduationCap,
-    tone: "blue",
-    welcome:
-      "Sua próxima oportunidade começa aqui. Encontre vagas, desenvolva suas habilidades e cresça profissionalmente sem pagar nada.",
-  },
-  {
     key: "hire",
     title: "Quero contratar profissionais",
     text: "Encontre profissionais qualificados, publique projetos e contrate serviços com segurança.",
@@ -89,14 +83,31 @@ const profiles: {
     tone: "mint",
     welcome: "Encontre o profissional certo para transformar suas ideias em realidade.",
   },
+  {
+    key: "job",
+    title: "Estou procurando emprego",
+    text: "Encontre vagas, crie seu currículo com inteligência artificial e conquiste novas oportunidades gratuitamente.",
+    icon: GraduationCap,
+    tone: "blue",
+    welcome:
+      "Sua próxima oportunidade começa aqui. Encontre vagas, desenvolva suas habilidades e cresça profissionalmente sem pagar nada.",
+  },
+  {
+    key: "company",
+    title: "Represento uma empresa",
+    text: "Cadastre sua empresa, informe seu segmento e conecte-se com os melhores talentos da região.",
+    icon: Building2,
+    tone: "gold",
+    welcome:
+      "Potencialize sua marca empregadora e encontre talentos qualificados para sua corporação.",
+  },
 ];
 
 function AccessPage() {
   const search = Route.useSearch();
   const navigate = useNavigate();
   const { user, loading } = useSession();
-  const perfil = search.perfil ?? null;
-  const modo = search.modo ?? (perfil ? "cadastro" : "login");
+  const modo = search.modo ?? "login";
   const go = (next: { perfil?: ServiceIntent; modo?: "login" | "cadastro" | "recuperar" }) =>
     void navigate({ to: "/entrar", search: next });
 
@@ -104,12 +115,11 @@ function AccessPage() {
   useEffect(() => {
     if (loading || !user || staff.isLoading) return;
     if (staff.data) {
-      // Staff go straight to the command center, which asks for the second factor.
       void navigate({ to: "/admin", replace: true });
       return;
     }
     const intent = serviceIntent(user.user_metadata["service_intent"]);
-    if (!intent) return; // the objective dialog asks first, then this redirects
+    if (!intent) return;
     void navigate({
       ...(search.boas_vindas ? signupDestination(intent) : loginDestination(intent)),
       replace: true,
@@ -179,7 +189,7 @@ function AccessPage() {
             Conecta <b>IA</b>
           </span>
         </Link>
-        <div className="auth-panel" key={`${modo}-${perfil ?? ""}`}>
+        <div className="auth-panel" key={`${modo}`}>
           {modo === "recuperar" ? (
             <Recover onBack={() => go({ modo: "login" })} />
           ) : modo === "login" ? (
@@ -187,42 +197,8 @@ function AccessPage() {
               onSignup={() => go({ modo: "cadastro" })}
               onRecover={() => go({ modo: "recuperar" })}
             />
-          ) : !perfil ? (
-            <>
-              <h1>Como você quer usar a CONECTA IA?</h1>
-              <p className="auth-sub">Escolha seu caminho. Você pode mudar depois no seu perfil.</p>
-              <div className="auth-choices">
-                {profiles.map((p) => (
-                  <button
-                    type="button"
-                    key={p.key}
-                    className="auth-choice"
-                    onClick={() => go({ perfil: p.key, modo: "cadastro" })}
-                  >
-                    <span className={`tool-icon ${p.tone}`}>
-                      <p.icon />
-                    </span>
-                    <span className="min-w-0">
-                      <strong>{p.title}</strong>
-                      <span>{p.text}</span>
-                    </span>
-                    <ArrowRight size={18} className="shrink-0" />
-                  </button>
-                ))}
-              </div>
-              <p className="auth-switch">
-                Já tem uma conta?{" "}
-                <button type="button" onClick={() => go({ modo: "login" })}>
-                  Entrar
-                </button>
-              </p>
-            </>
           ) : (
-            <Signup
-              intent={perfil}
-              welcome={profiles.find((p) => p.key === perfil)?.welcome ?? ""}
-              title={profiles.find((p) => p.key === perfil)?.title ?? ""}
-              onBack={() => go({ modo: "cadastro" })}
+            <MultiSignup
               onLogin={() => go({ modo: "login" })}
             />
           )}
@@ -418,7 +394,7 @@ function Recover({ onBack }: { onBack: () => void }) {
   );
 }
 
-const empty = {
+const emptyForm = {
   name: "",
   email: "",
   phone: "",
@@ -430,60 +406,76 @@ const empty = {
   workMode: "",
   hirerType: "pf",
   company: "",
+  segment: "",
+  needs: "",
+  budget: "",
+  deadline: "",
+  targetCargo: "",
+  salaryExpectation: "",
+  resume: "",
+  education: "",
   password: "",
   confirm: "",
   terms: false,
 };
 
-function Signup({
-  intent,
-  title,
-  welcome,
-  onBack,
-  onLogin,
-}: {
-  intent: ServiceIntent;
-  title: string;
-  welcome: string;
-  onBack: () => void;
-  onLogin: () => void;
-}) {
-  const [form, setForm] = useState(empty);
+function MultiSignup({ onLogin }: { onLogin: () => void }) {
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [selectedIntents, setSelectedIntents] = useState<ServiceIntent[]>(["provide"]);
+  const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const set = (k: keyof typeof empty) => (v: string | boolean) =>
+
+  const set = (k: keyof typeof emptyForm) => (v: string | boolean) =>
     setForm((f) => ({ ...f, [k]: v }));
+
+  // Determine if specific questionaries are required
+  const isProvider = selectedIntents.includes("provide");
+  const isHirer = selectedIntents.includes("hire");
+  const isJob = selectedIntents.includes("job");
+  const isCompany = selectedIntents.includes("company");
+
+  const totalSteps = 3;
+  const progressPercent = Math.round((step / totalSteps) * 100);
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const schema =
-      intent === "provide" ? providerSignup : intent === "hire" ? hirerSignup : jobSignup;
-    const parsed = schema.safeParse(form);
-    if (!parsed.success)
-      return setErrors({
-        ...issues(parsed.error),
-        ...crossFieldIssues(intent === "hire" ? form : { ...form, hirerType: "pf" }),
-      });
-    setErrors({});
-    const v = parsed.data as typeof form & { email: string; state: string };
     setBusy(true);
+
+    // Validate basic credentials
+    if (!form.email || !form.password || form.password !== form.confirm) {
+      setBusy(false);
+      setErrors({ confirm: "Verifique o e-mail e as senhas." });
+      return;
+    }
+
+    const primaryIntent = selectedIntents[0] ?? "provide";
     const { data, error } = await supabase.auth.signUp({
-      email: v.email,
-      password: v.password,
+      email: form.email,
+      password: form.password,
       options: {
         emailRedirectTo: `${window.location.origin}/entrar?boas_vindas=true`,
         data: {
-          full_name: v.name,
-          service_intent: intent,
-          phone: v.phone,
-          city: v.city,
-          state: v.state,
-          area: intent === "hire" ? (v.hirerType === "pj" ? v.company : "") : v.area,
-          skills: intent === "provide" ? splitSkills(v.skills) : [],
-          experience_level: intent === "hire" ? null : v.experience,
-          work_mode: intent === "job" ? v.workMode : null,
-          hirer_type: intent === "hire" ? v.hirerType : null,
-          company_name: intent === "hire" && v.hirerType === "pj" ? v.company : "",
+          full_name: form.name,
+          service_intent: primaryIntent,
+          service_intents: selectedIntents,
+          phone: form.phone,
+          city: form.city,
+          state: form.state,
+          area: form.area || form.segment || form.targetCargo,
+          skills: isProvider ? splitSkills(form.skills) : [],
+          experience_level: form.experience,
+          work_mode: form.workMode,
+          hirer_type: isHirer ? form.hirerType : null,
+          company_name: isCompany || (isHirer && form.hirerType === "pj") ? form.company : "",
+          segment: form.segment,
+          needs: form.needs,
+          budget: form.budget,
+          deadline: form.deadline,
+          salary_expectation: form.salaryExpectation,
+          resume: form.resume,
+          education: form.education,
           terms_accepted: true,
         },
       },
@@ -492,8 +484,9 @@ function Signup({
     if (error) return setErrors({ form: authErrorMessage(error) });
     if (data.user && data.user.identities?.length === 0)
       return setErrors({ form: authErrorMessage({ code: "user_already_exists" }) });
-    setSentTo(v.email);
+    setSentTo(form.email);
   }
+
   if (sentTo)
     return (
       <div className="auth-done">
@@ -507,197 +500,363 @@ function Signup({
         </Button>
       </div>
     );
+
   return (
-    <form onSubmit={submit} noValidate>
-      <button type="button" className="auth-back" onClick={onBack}>
-        <ArrowLeft size={16} /> Trocar perfil
-      </button>
-      <span className="auth-kicker">{title}</span>
-      <h1>Crie sua conta gratuita</h1>
-      <p className="auth-sub">{welcome}</p>
-      <div className="grid gap-3">
-        {intent === "hire" && (
-          <div className="segmented" role="group" aria-label="Tipo de contratante">
-            {[
-              { k: "pf", l: "Pessoa física" },
-              { k: "pj", l: "Pessoa jurídica" },
-            ].map((o) => (
-              <Button
-                key={o.k}
-                type="button"
-                variant="ghost"
-                aria-pressed={form.hirerType === o.k}
-                className={form.hirerType === o.k ? "selected" : ""}
-                onClick={() => set("hirerType")(o.k)}
-              >
-                {o.l}
-              </Button>
-            ))}
-          </div>
-        )}
-        <Field
-          label={
-            intent === "hire" && form.hirerType === "pj" ? "Nome do responsável" : "Nome completo"
-          }
-          error={errors["name"]}
-        >
-          <input
-            className="field"
-            autoComplete="name"
-            maxLength={100}
-            value={form.name}
-            onChange={(e) => set("name")(e.target.value)}
-          />
-        </Field>
-        {intent === "hire" && form.hirerType === "pj" && (
-          <Field label="Empresa" error={errors["company"]}>
-            <input
-              className="field"
-              autoComplete="organization"
-              maxLength={160}
-              value={form.company}
-              onChange={(e) => set("company")(e.target.value)}
-            />
-          </Field>
-        )}
-        <div className="field-grid">
-          <Field label="E-mail" error={errors["email"]}>
-            <input
-              className="field"
-              type="email"
-              autoComplete="email"
-              value={form.email}
-              onChange={(e) => set("email")(e.target.value)}
-            />
-          </Field>
-          <Field label="Telefone" error={errors["phone"]}>
-            <input
-              className="field"
-              type="tel"
-              autoComplete="tel"
-              placeholder="(11) 99999-0000"
-              value={form.phone}
-              onChange={(e) => set("phone")(e.target.value)}
-            />
-          </Field>
-        </div>
-        <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
-          <Field label="Cidade" error={errors["city"]}>
-            <input
-              className="field"
-              autoComplete="address-level2"
-              maxLength={120}
-              value={form.city}
-              onChange={(e) => set("city")(e.target.value)}
-            />
-          </Field>
-          <Field label="Estado" error={errors["state"]}>
-            <input
-              className="field"
-              autoComplete="address-level1"
-              maxLength={2}
-              placeholder="SP"
-              value={form.state}
-              onChange={(e) => set("state")(e.target.value)}
-            />
-          </Field>
-        </div>
-        {intent !== "hire" && (
-          <Field
-            label={intent === "provide" ? "Área de atuação" : "Área profissional de interesse"}
-            error={errors["area"]}
-          >
-            <input
-              className="field"
-              maxLength={160}
-              value={form.area}
-              onChange={(e) => set("area")(e.target.value)}
-            />
-          </Field>
-        )}
-        {intent === "provide" && (
-          <Field label="Especialidades, separadas por vírgula" error={errors["skills"]}>
-            <input
-              className="field"
-              maxLength={2000}
-              value={form.skills}
-              onChange={(e) => set("skills")(e.target.value)}
-            />
-          </Field>
-        )}
-        {intent !== "hire" && (
-          <div className="field-grid">
-            <Field label="Nível de experiência" error={errors["experience"]}>
-              <select
-                className="field"
-                value={form.experience}
-                onChange={(e) => set("experience")(e.target.value)}
-              >
-                <option value="">Selecione</option>
-                {experienceLevels.map((l) => (
-                  <option key={l.key} value={l.key}>
-                    {l.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            {intent === "job" && (
-              <Field label="Modalidade desejada" error={errors["workMode"]}>
-                <select
-                  className="field"
-                  value={form.workMode}
-                  onChange={(e) => set("workMode")(e.target.value)}
-                >
-                  <option value="">Selecione</option>
-                  {workModes.map((l) => (
-                    <option key={l.key} value={l.key}>
-                      {l.label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-            )}
-          </div>
-        )}
-        <div className="field-grid">
-          <Field label="Senha" error={errors["password"]}>
-            <PasswordInput
-              label="Senha"
-              autoComplete="new-password"
-              value={form.password}
-              onChange={set("password")}
-            />
-          </Field>
-          <Field label="Confirmar senha" error={errors["confirm"]}>
-            <PasswordInput
-              label="Confirmar senha"
-              autoComplete="new-password"
-              value={form.confirm}
-              onChange={set("confirm")}
-            />
-          </Field>
-        </div>
-        <p className="form-note">Mínimo de 8 caracteres, com letras e números.</p>
-        <label className="flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            className="mt-1"
-            checked={form.terms}
-            onChange={(e) => set("terms")(e.target.checked)}
-          />
-          <span>Li e aceito os termos de uso e a política de privacidade.</span>
-        </label>
-        {errors["terms"] && <span className="field-error">{errors["terms"]}</span>}
-        {errors["form"] && (
-          <p className="form-error" role="alert">
-            {errors["form"]}
-          </p>
-        )}
-        <Button type="submit" className="h-11" disabled={busy}>
-          {busy ? <Loader2 className="animate-spin" /> : null}
-          {busy ? "Criando conta…" : "Criar conta gratuita"}
-        </Button>
+    <form onSubmit={submit} noValidate className="space-y-4">
+      <div className="flex items-center justify-between mb-2">
+        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Etapa {step} de {totalSteps}
+        </span>
+        <span className="text-xs font-bold text-primary">{progressPercent}% concluído</span>
       </div>
+      <div className="w-full bg-muted rounded-full h-2 overflow-hidden mb-4">
+        <div
+          className="bg-primary h-full transition-all duration-500 ease-out"
+          style={{ width: `${progressPercent}%` }}
+        />
+      </div>
+
+      {step === 1 && (
+        <div className="space-y-4 animate-in fade-in duration-300">
+          <span className="auth-kicker">SUA HISTÓRIA TEM VALOR</span>
+          <h1>O que você busca na CONECTA IA?</h1>
+          <p className="auth-sub">Selecione uma ou mais modalidades. Você poderá alternar ou adicionar outras depois.</p>
+          
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {[
+              {
+                key: "provide" as const,
+                title: "Quero oferecer meus serviços",
+                text: "Encontre projetos e conquiste clientes.",
+                icon: BriefcaseBusiness,
+                tone: "lavender",
+              },
+              {
+                key: "hire" as const,
+                title: "Quero contratar profissionais",
+                text: "Encontre especialistas e publique projetos.",
+                icon: Handshake,
+                tone: "mint",
+              },
+              {
+                key: "job" as const,
+                title: "Estou procurando emprego",
+                text: "Vagas e currículo com inteligência artificial.",
+                icon: GraduationCap,
+                tone: "blue",
+              },
+              {
+                key: "company" as const,
+                title: "Represento uma empresa",
+                text: "Segmento e necessidades de contratação.",
+                icon: Building2,
+                tone: "gold",
+              },
+            ].map((p) => {
+              const active = selectedIntents.includes(p.key);
+              return (
+                <button
+                  type="button"
+                  key={p.key}
+                  className={`auth-choice text-left transition-all duration-300 transform hover:scale-[1.02] ${active ? "border-primary ring-2 ring-primary/20 bg-primary/5" : ""}`}
+                  onClick={() => {
+                    if (active) {
+                      if (selectedIntents.length > 1) {
+                        setSelectedIntents(selectedIntents.filter((k) => k !== p.key));
+                      }
+                    } else {
+                      setSelectedIntents([...selectedIntents, p.key]);
+                    }
+                  }}
+                >
+                  <span className={`tool-icon ${p.tone}`}>
+                    <p.icon />
+                  </span>
+                  <span className="min-w-0">
+                    <strong>{p.title}</strong>
+                    <span>{p.text}</span>
+                  </span>
+                  {active && <CheckCircle2 size={18} className="text-primary shrink-0 ml-auto" />}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-end pt-4">
+            <Button type="button" onClick={() => set(2)("") || setStep(2)}>
+              Avançar <ArrowRight size={16} />
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {step === 2 && (
+        <div className="space-y-4 animate-in fade-in duration-300">
+          <span className="auth-kicker">DADOS PESSOAIS & LOCAIS</span>
+          <h1>Identificação e Acesso</h1>
+          <p className="auth-sub">Informe seus dados básicos para criarmos sua conta segura.</p>
+
+          <Field label="Nome completo" error={errors["name"]}>
+            <input
+              className="field"
+              autoComplete="name"
+              maxLength={100}
+              value={form.name}
+              onChange={(e) => set("name")(e.target.value)}
+            />
+          </Field>
+
+          <div className="field-grid">
+            <Field label="E-mail" error={errors["email"]}>
+              <input
+                className="field"
+                type="email"
+                autoComplete="email"
+                value={form.email}
+                onChange={(e) => set("email")(e.target.value)}
+              />
+            </Field>
+            <Field label="Telefone" error={errors["phone"]}>
+              <input
+                className="field"
+                type="tel"
+                autoComplete="tel"
+                placeholder="(61) 99999-0000"
+                value={form.phone}
+                onChange={(e) => set("phone")(e.target.value)}
+              />
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-3">
+            <Field label="Cidade" error={errors["city"]}>
+              <input
+                className="field"
+                autoComplete="address-level2"
+                maxLength={120}
+                value={form.city}
+                onChange={(e) => set("city")(e.target.value)}
+              />
+            </Field>
+            <Field label="Estado" error={errors["state"]}>
+              <input
+                className="field"
+                autoComplete="address-level1"
+                maxLength={2}
+                placeholder="DF"
+                value={form.state}
+                onChange={(e) => set("state")(e.target.value)}
+              />
+            </Field>
+          </div>
+
+          <div className="field-grid">
+            <Field label="Senha" error={errors["password"]}>
+              <PasswordInput
+                label="Senha"
+                autoComplete="new-password"
+                value={form.password}
+                onChange={set("password")}
+              />
+            </Field>
+            <Field label="Confirmar senha" error={errors["confirm"]}>
+              <PasswordInput
+                label="Confirmar senha"
+                autoComplete="new-password"
+                value={form.confirm}
+                onChange={set("confirm")}
+              />
+            </Field>
+          </div>
+
+          <div className="flex justify-between pt-4">
+            <Button type="button" variant="outline" onClick={() => setStep(1)}>
+              <ArrowLeft size={16} /> Voltar
+            </Button>
+            <Button type="button" onClick={() => setStep(3)}>
+              Avançar <ArrowRight size={16} />
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {step === 3 && (
+        <div className="space-y-4 animate-in fade-in duration-300">
+          <span className="auth-kicker">QUESTIONÁRIO ESPECÍFICO</span>
+          <h1>Detalhes da sua Atuação</h1>
+          <p className="auth-sub">Perguntas personalizadas para as modalidades selecionadas.</p>
+
+          {isProvider && (
+            <div className="space-y-3 p-4 rounded-xl border border-border bg-muted/30">
+              <h3 className="font-bold text-sm flex items-center gap-2">
+                <BriefcaseBusiness size={16} className="text-primary" /> Perfil Profissional
+              </h3>
+              <Field label="Profissão / Área de atuação">
+                <input
+                  className="field"
+                  placeholder="Ex: Desenvolvedor Fullstack / Designer"
+                  value={form.area}
+                  onChange={(e) => set("area")(e.target.value)}
+                />
+              </Field>
+              <Field label="Habilidades (separadas por vírgula)">
+                <input
+                  className="field"
+                  placeholder="React, Node.js, UI/UX, Figma"
+                  value={form.skills}
+                  onChange={(e) => set("skills")(e.target.value)}
+                />
+              </Field>
+              <div className="field-grid">
+                <Field label="Experiência">
+                  <select
+                    className="field"
+                    value={form.experience}
+                    onChange={(e) => set("experience")(e.target.value)}
+                  >
+                    <option value="">Selecione</option>
+                    {experienceLevels.map((l) => (
+                      <option key={l.key} value={l.key}>{l.label}</option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+            </div>
+          )}
+
+          {isHirer && (
+            <div className="space-y-3 p-4 rounded-xl border border-border bg-muted/30">
+              <h3 className="font-bold text-sm flex items-center gap-2">
+                <Handshake size={16} className="text-primary" /> Perfil Contratante
+              </h3>
+              <div className="segmented mb-2" role="group">
+                {[
+                  { k: "pf", l: "Pessoa física" },
+                  { k: "pj", l: "Pessoa jurídica" },
+                ].map((o) => (
+                  <Button
+                    key={o.k}
+                    type="button"
+                    variant="ghost"
+                    className={form.hirerType === o.k ? "selected" : ""}
+                    onClick={() => set("hirerType")(o.k)}
+                  >
+                    {o.l}
+                  </Button>
+                ))}
+              </div>
+              <Field label="Necessidades de contratação">
+                <input
+                  className="field"
+                  placeholder="O que você costuma contratar?"
+                  value={form.needs}
+                  onChange={(e) => set("needs")(e.target.value)}
+                />
+              </Field>
+              <div className="field-grid">
+                <Field label="Orçamento médio">
+                  <input
+                    className="field"
+                    placeholder="Ex: R$ 5.000"
+                    value={form.budget}
+                    onChange={(e) => set("budget")(e.target.value)}
+                  />
+                </Field>
+                <Field label="Prazo estimado">
+                  <input
+                    className="field"
+                    placeholder="Ex: 30 dias"
+                    value={form.deadline}
+                    onChange={(e) => set("deadline")(e.target.value)}
+                  />
+                </Field>
+              </div>
+            </div>
+          )}
+
+          {isJob && (
+            <div className="space-y-3 p-4 rounded-xl border border-border bg-muted/30">
+              <h3 className="font-bold text-sm flex items-center gap-2">
+                <GraduationCap size={16} className="text-primary" /> Perfil Candidato
+              </h3>
+              <Field label="Cargo desejado">
+                <input
+                  className="field"
+                  placeholder="Ex: Analista de Dados Pleno"
+                  value={form.targetCargo}
+                  onChange={(e) => set("targetCargo")(e.target.value)}
+                />
+              </Field>
+              <Field label="Formação acadêmica">
+                <input
+                  className="field"
+                  placeholder="Ex: Ciência da Computação - UnB"
+                  value={form.education}
+                  onChange={(e) => set("education")(e.target.value)}
+                />
+              </Field>
+              <Field label="Pretensão salarial">
+                <input
+                  className="field"
+                  placeholder="Ex: R$ 6.000 / mês"
+                  value={form.salaryExpectation}
+                  onChange={(e) => set("salaryExpectation")(e.target.value)}
+                />
+              </Field>
+            </div>
+          )}
+
+          {isCompany && (
+            <div className="space-y-3 p-4 rounded-xl border border-border bg-muted/30">
+              <h3 className="font-bold text-sm flex items-center gap-2">
+                <Building2 size={16} className="text-primary" /> Perfil Empresa
+              </h3>
+              <Field label="Nome da empresa">
+                <input
+                  className="field"
+                  placeholder="Razão social ou Nome Fantasia"
+                  value={form.company}
+                  onChange={(e) => set("company")(e.target.value)}
+                />
+              </Field>
+              <Field label="Segmento de atuação">
+                <input
+                  className="field"
+                  placeholder="Ex: Tecnologia, Varejo, Consultoria"
+                  value={form.segment}
+                  onChange={(e) => set("segment")(e.target.value)}
+                />
+              </Field>
+            </div>
+          )}
+
+          <label className="flex items-start gap-2 text-sm pt-2">
+            <input
+              type="checkbox"
+              className="mt-1"
+              checked={form.terms}
+              onChange={(e) => set("terms")(e.target.checked)}
+            />
+            <span>Li e aceito os termos de uso e a política de privacidade.</span>
+          </label>
+          {errors["form"] && (
+            <p className="form-error" role="alert">
+              {errors["form"]}
+            </p>
+          )}
+
+          <div className="flex justify-between pt-4">
+            <Button type="button" variant="outline" onClick={() => setStep(2)}>
+              <ArrowLeft size={16} /> Voltar
+            </Button>
+            <Button type="submit" disabled={busy}>
+              {busy ? <Loader2 className="animate-spin" /> : null}
+              {busy ? "Criando conta…" : "Finalizar cadastro"}
+            </Button>
+          </div>
+        </div>
+      )}
+
       <p className="auth-switch">
         Já tem uma conta?{" "}
         <button type="button" onClick={onLogin}>

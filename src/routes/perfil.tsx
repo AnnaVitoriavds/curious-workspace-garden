@@ -205,10 +205,22 @@ function ProfilePage() {
         </div>
       </div>
       {user && (
-        <section className="mb-6 space-y-3 border-b border-border pb-6">
-          <ServiceIntentPicker value={intent} onChange={setIntent} disabled={savingIntent} />
+        <section className="mb-6 space-y-4 border-b border-border pb-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="font-bold text-base">Modalidades ativas na sua conta</h3>
+              <p className="text-xs text-muted-foreground">Você pode selecionar várias modalidades e alternar entre elas a qualquer momento.</p>
+            </div>
+            <Button variant="outline" size="sm" onClick={() => {
+              const modal = document.getElementById("add-profile-modal");
+              if (modal) modal.style.display = "block";
+            }}>
+              Adicionar outro perfil
+            </Button>
+          </div>
+          <ServiceIntentPicker multiple value={intent ? [intent] : []} onChange={(vals) => setIntent(vals[0] ?? null)} disabled={savingIntent} />
           <Button variant="outline" disabled={savingIntent || !intent} onClick={updateIntent}>
-            <Save /> {savingIntent ? "Salvando…" : "Salvar objetivo"}
+            <Save /> {savingIntent ? "Salvando…" : "Salvar objetivo principal"}
           </Button>
         </section>
       )}
