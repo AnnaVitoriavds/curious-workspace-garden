@@ -73,10 +73,10 @@
 }
 
 :root {
-  --radius: 0.5rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.129 0.042 264.695);
-  --card: oklch(1 0 0);
+  --radius: 0.75rem;
+  --background: oklch(0.968 0.008 85);
+  --foreground: oklch(0.16 0.015 165);
+  --card: oklch(0.992 0.004 85);
   --card-foreground: oklch(0.129 0.042 264.695);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.129 0.042 264.695);
@@ -156,17 +156,17 @@
   }
 }
 
-/* CONECTA IA semantic palette: logo emerald + gold on carbon, ivory light mode */
+/* CONECTA IA international startup luxury palette: emerald, champagne gold, sapphire blue & dark carbon */
 :root {
   --background: oklch(0.968 0.008 85);
   --foreground: oklch(0.21 0.012 165);
   --card: oklch(0.992 0.004 85);
   --card-foreground: var(--foreground);
-  --primary: oklch(0.52 0.12 163);
+  --primary: oklch(0.55 0.15 163);
   --primary-foreground: oklch(0.985 0.006 85);
-  --primary-glow: oklch(0.8 0.15 163);
-  --gold: oklch(0.62 0.1 72);
-  --gold-soft: oklch(0.93 0.04 80);
+  --primary-glow: oklch(0.82 0.18 163);
+  --gold: oklch(0.78 0.13 80);
+  --gold-soft: oklch(0.94 0.04 82);
   --secondary: oklch(0.935 0.012 85);
   --secondary-foreground: var(--foreground);
   --muted: oklch(0.945 0.009 85);
